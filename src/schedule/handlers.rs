@@ -18,6 +18,7 @@ pub async fn get_all_sch(
     State(i): State<Arc<AuthRedis>>,
     Extension(templates): Extension<Templates>
 ) -> impl IntoResponse {
+
     let all = all_sch(i.pool.clone()).await.unwrap();
 
     let mut context = Context::new();
@@ -29,6 +30,7 @@ pub async fn get_all_recording(
     State(i): State<Arc<AuthRedis>>,
     Extension(templates): Extension<Templates>
 ) -> impl IntoResponse {
+
     let all = all_rec(i.pool.clone()).await.unwrap();
 
     let mut context = Context::new();
@@ -56,10 +58,23 @@ pub async fn get_select(
         }
     };
 
-    let all = sch_select(i.pool.clone()).await.unwrap();
+    let a = sch_select(i.pool.clone()).await;
+    let _ = match a {
+        Ok(expr) => {
+            context.insert("all", &expr);
+            Ok(Html(templates.render("select", &context).unwrap()))
+        }
+        Err(Some(err)) => {
+            context.insert("err", &err.to_string());
+            Err(Html(templates.render("select", &context).unwrap()))
+        }
+        Err(None) => {
+            context.insert("is_no", "Caramba bullfighting and damn it");
+            Err(Html(templates.render("select", &context).unwrap()))
+        }
+    };
 
     context.insert("t", &t);
-    context.insert("all", &all);
     Ok(Html(templates.render("select", &context).unwrap()))
 }
 
@@ -83,10 +98,6 @@ pub async fn post_select(
         }
     };
 
-    let to_schedule = f.to_schedule;
-    let record_d    = f.record_d;
-    let record_h    = f.record_h;
-
     let pg = match i.pool.get().await{
         Ok(expr) => expr,
         Err(err) => {
@@ -95,19 +106,23 @@ pub async fn post_select(
         }
     };
 
-    let _ = pg.query(
+    let insert = pg.query(
         "INSERT INTO recording (user_id, to_schedule, record_d, record_h, created_at) VALUES ($1,$2,$3,$4,now())",
-        &[&t.id, &to_schedule, &record_d, &record_h]
-        ).await.unwrap();
+        &[&t.id, &f.to_schedule, &f.record_d, &f.record_h]
+        ).await;
+    let _ = match insert {
+        Ok(expr) => Ok(expr),
+        Err(err) => Err(err.to_string()),
+    };
 
-    let occupied = vec![record_h];
-    let result = pg.query(
+    let occupied = vec![f.record_h];
+    let update = pg.query(
         "UPDATE schedule SET occupied=ARRAY_CAT(occupied, $2), completed=$3, updated_at=now() WHERE id=$1",
-        &[&to_schedule, &occupied, &false]
+        &[&f.to_schedule, &occupied, &false]
     ).await;
 
-    let _ = match result {
-        Ok(result) => Ok(result),
+    let _ = match update {
+        Ok(expr) => Ok(expr),
         Err(err) => Err(err.to_string()),
     };
     Ok(Redirect::to("/schedule/all-sch").into_response())
@@ -133,10 +148,23 @@ pub async fn get_places(
         }
     };
 
-    let all = places_select(i.pool.clone()).await.unwrap();
+    let all = places_select(i.pool.clone()).await;
+    let _ = match all {
+        Ok(expr) => {
+            context.insert("all", &expr);
+            Ok(Html(templates.render("places", &context).unwrap()))
+        }
+        Err(Some(err)) => {
+            context.insert("err", &err.to_string());
+            Err(Html(templates.render("places", &context).unwrap()))
+        }
+        Err(None) => {
+            context.insert("is_no", "Caramba bullfighting and damn it");
+            Err(Html(templates.render("places", &context).unwrap()))
+        }
+    };
 
     context.insert("t", &t);
-    context.insert("all", &all);
     Ok(Html(templates.render("places", &context).unwrap()))
 }
 
@@ -147,45 +175,56 @@ pub async fn post_places(
     axum_extra::extract::Form(f): axum_extra::extract::Form<FormPlaces>,
 ) -> impl IntoResponse {
 
+    let mut context = Context::new();
+
     let t = match i.ctx(headers).await {
         Ok(Some(expr)) => expr,
         Err(Some(err)) => {
-            let mut context = Context::new();
+
             context.insert("err", &err);
             return Err(Html(templates.render("places", &context).unwrap()))
         }
         Ok(None) | Err(None) => {
-            let mut context = Context::new();
             context.insert("err", "Caramba bullfighting and damn it");
             return Err(Html(templates.render("places", &context).unwrap()))
         }
     };
 
-    let to_schedule = f.to_schedule;
-    let record_h    = f.record_h;
-    let on_off      = f.on_off;
-    let places      = f.places;
-
     let mut v: Vec<i32> = vec![];
     let mut e = vec![];
 
-    for i in on_off {
+    for i in f.on_off {
         let g = i.parse::<i32>().unwrap();
         v.push(g);
     }
-    for (c, d) in v.iter().zip(places.iter()) {
+    for (c, d) in v.iter().zip(f.places.iter()) {
         if *c == 1 {
             e.push(*d);
         }
     }
 
-    let title = details(i.pool.clone(), to_schedule).await.unwrap();
-    let sch: Tickets = Tickets {
-        to_schedule,
-        title,
-        record_h,
-        places,
+    let details = details(i.pool.clone(), f.to_schedule).await;
+    let sch: Tickets = Tickets::default();
+    let _ = match details {
+        Ok(expr) => {
+            let _: Tickets = Tickets {
+                to_schedule: f.to_schedule,
+                title:       expr,
+                record_h:    f.record_h,
+                places:      f.places
+            };
+            Ok(Html(templates.render("places", &context).unwrap()))
+        }
+        Err(Some(err)) => {
+            context.insert("err", &err.to_string());
+            Err(Html(templates.render("places", &context).unwrap()))
+        }
+        Err(None) => {
+            context.insert("is_no", "Caramba bullfighting and damn it");
+            Err(Html(templates.render("places", &context).unwrap()))
+        }
     };
+
     let str_t = serde_json::to_string(&sch).unwrap();
     let tickets: serde_json::Value = serde_json::from_str(&str_t).unwrap();
 
@@ -198,18 +237,22 @@ pub async fn post_places(
         }
     };
 
-    let _ = pg.query(
+    let insert = pg.query(
         "INSERT INTO recording (user_id, to_schedule, record_h, places, tickets, created_at) VALUES ($1,$2,$3,$4,$5,now())",
-        &[&t.id, &to_schedule, &record_h, &e, &tickets]
-    ).await.unwrap();
+        &[&t.id, &f.to_schedule, &f.record_h, &e, &tickets]
+    ).await;
+    let _ = match insert {
+        Ok(expr) => Ok(expr),
+        Err(err) => Err(err.to_string()),
+    };
 
-    let result = pg.query(
+    let update = pg.query(
         "UPDATE schedule SET non_places=ARRAY_CAT(non_places, $2), completed=$3, updated_at=$4 WHERE id=$1",
-        &[&to_schedule, &e, &false]
+        &[&f.to_schedule, &e, &false]
     ).await;
 
-    let _ = match result {
-        Ok(result) => Ok(result),
+    let _ = match update {
+        Ok(expr) => Ok(expr),
         Err(err) => Err(err.to_string()),
     };
     Ok(Redirect::to("/schedule/all-recording").into_response())

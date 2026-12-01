@@ -12,10 +12,13 @@ use axum::{
 };
 use redis::{AsyncCommands};
 use rand::distr::{Alphanumeric, SampleString};
-use pbkdf2::{
-	password_hash::{PasswordHash, PasswordVerifier},
-	Pbkdf2,
+
+
+use argon2::{
+    password_hash::{PasswordVerifier},
+    Argon2,
 };
+
 use jwt_simple::prelude::*;
 use tera::Context;
 
@@ -70,11 +73,11 @@ pub async fn post_login(
 	)
 	.await
 	.unwrap();
+
 	let rpass: &str = pass.get(0);
-	let parsed_hash = PasswordHash::new(rpass).unwrap();
-	let veri = Pbkdf2
-		.verify_password(f.password.as_bytes(), &parsed_hash)
-		.is_ok();
+	println!("{:?}", rpass);
+	let argon2 = Argon2::default();
+	let veri = argon2.verify_password(f.password.as_bytes(), rpass).is_ok();
 	if !veri {
 		context.insert("for_password", "password is not correct..!");
 		return Err(Html(templates.render("login", &context).unwrap()));
@@ -157,7 +160,7 @@ pub async fn post_login(
 
 	Ok(Response::builder()
 		.status(StatusCode::FOUND)
-		.header("Location", "/account/users")
+		.header("Location", "/")
 		.header(
 			"Set-Cookie",
 			format!(

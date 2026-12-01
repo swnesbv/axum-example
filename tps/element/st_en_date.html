@@ -3,13 +3,13 @@
         {% if i.st_date %}
         <sup class="badge text-bg-light">start date..</sup>
             <time>
-                <sub>{{ i.st_date | date(format="%Y-%m-%d %H:%M") }}</sub>
+                <sub>{{ i.st_date }}</sub>
             </time>
         {% endif %}
         {% if i.en_date %}
         <sup class="badge text-bg-light">end date..</sup>
             <time>
-                <sub>{{ i.en_date | date(format="%Y-%m-%d %H:%M") }}</sub>
+                <sub>{{ i.en_date }}</sub>
             </time>
         {% endif %}
     </li>
@@ -20,7 +20,7 @@
         <sup class="badge text-bg-light">list start dates..</sup>
             {% for s in i.s_dates %}
                 <time>
-                    <sub>{{ s | date(format="%Y-%m-%d %H:%M") }}</sub>
+                    <sub>{{ s }}</sub>
                 </time>,
             {% endfor %}
     </li>
@@ -30,7 +30,7 @@
         <sup class="badge text-bg-light">list end dates..</sup>
             {% for e in i.e_dates %}
                 <time>
-                    <sub>{{ e | date(format="%Y-%m-%d %H:%M") }}</sub>
+                    <sub>{{ e }}</sub>
                 </time>,
             {% endfor %}
     </li>
@@ -40,7 +40,7 @@
         <sup class="badge text-bg-light">list dates..</sup>
             {% for d in i.dates %}
                 <time>
-                    <sub>{{ d | date(format="%Y-%m-%d %H:%M") }}</sub>
+                    <sub>{{ d }}</sub>
                 </time>,
             {% endfor %}
     </li>

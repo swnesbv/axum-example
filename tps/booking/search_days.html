@@ -8,13 +8,13 @@
 	{% if v[0] %}
 	<sup class="badge text-bg-light">start..</sup>
 		<time>
-			<sub>{{ v[0] | date(format="%Y-%m-%d %H:%M") }}</sub>
+			<sub>{{ v[0] }}</sub>
 		</time>
 	{% endif %}
 	{% if v[1] %}
 	<sup class="badge text-bg-light">end..</sup>
 		<time>
-			<sub>{{ v[1] | date(format="%Y-%m-%d %H:%M") }}</sub>
+			<sub>{{ v[1] }}</sub>
 		</time>
 	{% endif %}
 </p>

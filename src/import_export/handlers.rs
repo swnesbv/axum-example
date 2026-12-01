@@ -7,10 +7,12 @@ use axum::{
     response::{Html, IntoResponse},
     Extension,
 };
-use pbkdf2::{
-    password_hash::{rand_core::OsRng, PasswordHasher, SaltString},
-    Pbkdf2,
+
+use argon2::{
+    password_hash::{PasswordHasher},
+    Argon2,
 };
+
 use tera::Context;
 
 use crate::{
@@ -138,8 +140,8 @@ pub async fn post_export_users(
                 let r: ExCsvUser = result.unwrap();
                 println!(" r.. {:?}", r);
 
-                let salt = SaltString::generate(&mut OsRng);
-                let pass = Pbkdf2.hash_password(r.password.as_bytes(), &salt);
+                let salt = Argon2::default();
+                let pass = salt.hash_password(r.password.as_bytes());
                 let hashed_password = match pass {
                     Ok(pass) => pass.to_string(),
                     Err(_) => "Err password".to_string(),

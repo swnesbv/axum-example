@@ -47,7 +47,7 @@ pub async fn in_check(
     let email: String = j.email;
     let path = "./static/de_key/user/".to_string() + &email + "/" + &key + ".der";
     //..
-    for i in &all {
+    for i in all.iter() {
         if i.split("=").next() == Some("visit") {
             visit.push_str(i.split("=").last().unwrap());
             let key = match a_read(path.clone()).await {

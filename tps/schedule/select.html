@@ -31,15 +31,15 @@
 	<ul class="list-group list-group-flush">
 		<li class="list-group-item list-group-item-primary">
 			<sup class="badge text-bg-light">start..</sup>
-				<time>{{ i.st_hour | date(format="%Y-%m-%d %H:%M") }}</time>
+				<time>{{ i.st_hour }}</time>
 			<sup class="badge text-bg-light">end..</sup>
-				<time>{{ i.en_hour | date(format="%Y-%m-%d %H:%M") }}</time>
+				<time>{{ i.en_hour }}</time>
 		</li>
 		{% if i.occupied %}
 		<li class="list-group-item list-group-item-primary">
 			<sup class="badge text-bg-light">list occupied..</sup>
 			{% for o in i.occupied %}
-				<time>{{ o | date(format="%Y-%m-%d %H:%M") }}</time>
+				<time>{{ o }}</time>
 			{% endfor %}
 		</li>
 		{% endif %}

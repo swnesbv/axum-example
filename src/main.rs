@@ -9,24 +9,24 @@ use tokio_postgres::NoTls;
 use bb8_postgres::PostgresConnectionManager;
 use axum::Router;
 
-use axum_example::auth::models::{AuthRedis};
-use axum_example::chats::models::{RoomChat, UserChat};
+use m::auth::models::{AuthRedis};
+use m::chats::models::{RoomChat, UserChat};
 
-use axum_example::distribution::routes_assets;
+use m::distribution::routes_assets;
 
-use axum_example::distribution::routes_photo;
+use m::distribution::routes_photo;
 
-use axum_example::distribution::routes_index;
-use axum_example::distribution::routes_account;
-use axum_example::distribution::routes_booking;
-use axum_example::distribution::routes_provision;
-use axum_example::distribution::routes_room_chats;
-use axum_example::distribution::routes_user_chats;
-use axum_example::distribution::routes_products;
-use axum_example::distribution::routes_purchases;
-use axum_example::distribution::routes_subscriptions;
-use axum_example::distribution::routes_comments;
-use axum_example::distribution::routes_schedule;
+use m::distribution::routes_index;
+use m::distribution::routes_account;
+use m::distribution::routes_booking;
+use m::distribution::routes_provision;
+use m::distribution::routes_room_chats;
+use m::distribution::routes_user_chats;
+use m::distribution::routes_products;
+use m::distribution::routes_purchases;
+use m::distribution::routes_subscriptions;
+use m::distribution::routes_comments;
+use m::distribution::routes_schedule;
 
 #[tokio::main]
 async fn main() {

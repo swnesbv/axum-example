@@ -1,5 +1,5 @@
 [package]
-name = "axum-example"
+name = "m"
 version = "0.1.0"
 edition = "2021"
 publish = false
@@ -12,18 +12,17 @@ bb8-postgres = "0.9"
 redis = { version = "1", default-features = false, features = ["tokio-comp", "bb8"] }
 axum = { version = "0.8", features = ["json", "multipart", "ws", "macros"] }
 axum-extra = { version = "0.12", features = ["form"] }
-tera = "1.2"
+tera = { version = "2", features = ["fast", "glob_fs"] }
 serde = { version = "1.0", features = ["derive"] }
-tower-http = { version = "0.6", features = ["fs", "trace"] }
+tower-http = { version = "0.7", features = ["fs", "trace"] }
 tower = { version = "0.5", features = ["filter"] }
-jwt-simple = { version = "0.12", default-features = false, features = ["pure-rust", "jwe"] }
+jwt-simple = { version = "0.15", default-features = false, features = ["pure-rust", "jwe"] }
 futures = "0.3"
 serde_json = "1.0"
 chrono = { version = "0.4", features = ["serde", "alloc"] }
-pbkdf2 = { version = "0.12", features = ["simple"] }
+argon2 = "0.6"
 dotenv = "0.15"
 rand = "0.10"
 csv = "1.4"
-base64 = "0.22"
-zip = "8.6"
-postgres = "0.19.13"
+base64 = "0.23"
+zip = "9"

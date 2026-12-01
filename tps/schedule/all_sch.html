@@ -26,11 +26,11 @@
 		<li class="list-group-item">
 		<sup class="badge text-bg-light">start hour..</sup>
 			{% if i.st_hour %}
-				<time>{{ i.st_hour | date(format="%Y-%m-%d %H:%M") }}</time>
+				<time>{{ i.st_hour }}</time>
 			{% endif %}
 		<sup class="badge text-bg-light">end hour..</sup>
 			{% if i.en_hour %}
-				<time>{{ i.en_hour | date(format="%Y-%m-%d %H:%M") }}</time>
+				<time>{{ i.en_hour }}</time>
 			{% endif %}
 		</li>
 		<li class="list-group-item">
@@ -38,7 +38,7 @@
 			{% if i.hours %}
 				<ul>
 				{% for h in i.hours %}
-				<li><time>{{ h | date(format="%Y-%m-%d %H:%M") }}</time></li>
+				<li><time>{{ h }}</time></li>
 				{% endfor %}
 				</ul>
 			{% endif %}
@@ -63,7 +63,7 @@
 			<ul>
 			{% for o in i.occupied %}
 				<li>
-					<time>{{ o | date(format="%Y-%m-%d %H:%M") }}</time>
+					<time>{{ o }}</time>
 				</li>
 			{% endfor %}
 			</ul>

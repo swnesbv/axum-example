@@ -7,10 +7,12 @@ use axum::{
     response::{Html, IntoResponse, Redirect},
     Extension,
 };
-use pbkdf2::{
-    password_hash::{rand_core::OsRng, PasswordHasher, SaltString},
-    Pbkdf2,
+
+use argon2::{
+    password_hash::{PasswordHasher},
+    Argon2,
 };
+
 use tera::Context;
 
 use crate::{
@@ -33,7 +35,7 @@ pub async fn get_signup(
 pub async fn post_signup(
     State(i): State<Arc<AuthRedis>>,
     Extension(templates): Extension<Templates>,
-    Form(form): Form<FormNewUser>,
+    Form(f): Form<FormNewUser>,
 ) -> impl IntoResponse {
 
     let mut context = Context::new();
@@ -47,7 +49,7 @@ pub async fn post_signup(
     };
     let q_email = pg.query_one(
         "SELECT email FROM users WHERE email=$1",
-        &[&form.email]
+        &[&f.email]
     )
     .await;
     let _ = match q_email {
@@ -62,7 +64,7 @@ pub async fn post_signup(
     };
     let q_name = pg.query_one(
         "SELECT username FROM users WHERE username=$1",
-        &[&form.username]
+        &[&f.username]
     )
     .await;
     let _ = match q_name {
@@ -77,8 +79,8 @@ pub async fn post_signup(
     };
     // ..
 
-    let salt = SaltString::generate(&mut OsRng);
-    let pass = Pbkdf2.hash_password(form.password.as_bytes(), &salt);
+    let salt = Argon2::default();
+    let pass = salt.hash_password(f.password.as_bytes());
     let hashed_password = match pass {
         Ok(pass) => pass.to_string(),
         Err(_) => "Err password".to_string(),
@@ -86,7 +88,7 @@ pub async fn post_signup(
     let status: Vec<String> = vec![];
     let _ = pg.execute(
         "INSERT INTO users (email, username, password, status, created_at) VALUES ($1,$2,$3,$4,now())",
-        &[&form.email, &form.username, &hashed_password, &status]
+        &[&f.email, &f.username, &hashed_password, &status]
     )
     .await
     .unwrap();
@@ -134,7 +136,7 @@ pub async fn post_update_user(
     headers: HeaderMap,
     State(i): State<Arc<AuthRedis>>,
     Extension(templates): Extension<Templates>,
-    Form(form): Form<FormUpdateUser>,
+    Form(f): Form<FormUpdateUser>,
 ) -> impl IntoResponse {
 
     let t = match i.ctx(headers).await {
@@ -152,7 +154,7 @@ pub async fn post_update_user(
     };
     let _ = pg.execute(
         "UPDATE users SET email=$2, username=$3, updated_at=now() WHERE id=$1",
-        &[&t.id, &form.email, &form.username]
+        &[&t.id, &f.email, &f.username]
     )
     .await
     .unwrap();
@@ -211,7 +213,7 @@ pub async fn post_password_change(
     headers: HeaderMap,
     State(i): State<Arc<AuthRedis>>,
     Extension(templates): Extension<Templates>,
-    Form(form): Form<FormPasswordChange>,
+    Form(f): Form<FormPasswordChange>,
 ) -> impl IntoResponse {
 
     let mut context = Context::new();
@@ -229,8 +231,8 @@ pub async fn post_password_change(
         }
     };
 
-    let salt = SaltString::generate(&mut OsRng);
-    let pass = Pbkdf2.hash_password(form.password.as_bytes(), &salt);
+    let salt = Argon2::default();
+    let pass = salt.hash_password(f.password.as_bytes());
     let hashed_password = match pass {
         Ok(expr) => expr.to_string(),
         Err(_) => "Err password".to_string(),

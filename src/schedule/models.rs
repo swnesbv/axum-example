@@ -47,12 +47,12 @@ pub struct Places {
 }
 
 
-#[derive(Serialize)]
+#[derive(Serialize, Default)]
 pub struct Tickets {
     pub to_schedule: i32,
-    pub title: String,
-    pub record_h: NaiveDateTime,
-    pub places: Vec<i32>,
+    pub title:       String,
+    pub record_h:    NaiveDateTime,
+    pub places:      Vec<i32>,
 }
 
 #[derive(Serialize)]
@@ -66,9 +66,9 @@ pub struct Recording {
     pub tickets:     Option<Value>,
     pub completed:   bool,
     #[serde(with = "date_format")]
-    pub created_at: DateTime<Utc>,
+    pub created_at:  DateTime<Utc>,
     #[serde(with = "ts_seconds_option")]
-    pub updated_at: Option<DateTime<Utc>>,
+    pub updated_at:  Option<DateTime<Utc>>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]

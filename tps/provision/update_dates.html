@@ -14,13 +14,13 @@
     {% if i.st_date %}
         <sup class="badge text-bg-light">start..</sup>
             <time>
-                <sub>{{ i.st_date | date(format="%Y-%m-%d %H:%M") }}</sub>
+                <sub>{{ i.st_date }}</sub>
             </time>
     {% endif %}
     {% if i.en_date %}
         <sup class="badge text-bg-light">end..</sup>
             <time>
-                <sub>{{ i.en_date | date(format="%Y-%m-%d %H:%M") }}</sub>
+                <sub>{{ i.en_date }}</sub>
             </time>
     {% endif %}
 </p>

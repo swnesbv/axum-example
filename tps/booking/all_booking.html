@@ -37,13 +37,13 @@
 			{% if i.st_date %}
 				<sup class="badge text-bg-light">start date..</sup>
 				<time>
-					<sub>{{ i.st_date | date(format="%Y-%m-%d %H:%M") }}</sub>
+					<sub>{{ i.st_date }}</sub>
 				</time>
 			{% endif %}
 			{% if i.en_date %}
 				<sup class="badge text-bg-light">end date..</sup>
 				<time>
-					<sub>{{ i.en_date | date(format="%Y-%m-%d %H:%M") }}</sub>
+					<sub>{{ i.en_date }}</sub>
 				</time>
 			{% endif %}
 		</li>
@@ -53,13 +53,13 @@
 			{% if i.st_hour %}
 				<sup class="badge text-bg-light">start hour..</sup>
 				<time>
-					<sub>{{ i.st_hour | date(format="%Y-%m-%d %H:%M") }}</sub>
+					<sub>{{ i.st_hour }}</sub>
 				</time>
 			{% endif %}
 			{% if i.en_hour %}
 				<sup class="badge text-bg-light">end hour..</sup>
 				<time>
-					<sub>{{ i.en_hour | date(format="%Y-%m-%d %H:%M") }}</sub>
+					<sub>{{ i.en_hour }}</sub>
 				</time>
 			{% endif %}
 		</li>

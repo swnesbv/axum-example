@@ -31,7 +31,7 @@
 		<sup class="badge text-bg-light">hours..</sup>
 		{% if i.hours %}
 			{% for h in i.hours %}
-			<time>{{ h | date(format="%Y-%m-%d %H:%M") }}</time>
+			<time>{{ h }}</time>
 			{% endfor %}
 		{% endif %}
 		</li>
