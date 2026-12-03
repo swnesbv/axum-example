@@ -251,7 +251,7 @@ pub async fn get_del_user(
     headers: HeaderMap,
     Path(uaer_id): Path<String>,
     State(i): State<Arc<AuthRedis>>,
-) -> Result<impl IntoResponse, impl IntoResponse> {
+) -> impl IntoResponse {
 
     let t = match i.ctx(headers).await {
         Ok(Some(expr)) => expr,

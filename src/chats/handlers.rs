@@ -24,7 +24,7 @@ pub async fn get_dialogue_owner(
     Query(params): Query<GetParam>,
     State(i): State<Arc<UserChat>>,
     Extension(templates): Extension<Templates>,
-) -> Result<impl IntoResponse, impl IntoResponse> {
+) -> impl IntoResponse {
 
     let t = match i.ctx(headers.clone()).await {
         Ok(Some(expr)) => expr,
@@ -62,7 +62,7 @@ pub async fn get_del_dialogue(
     headers: HeaderMap,
     Path(p_int): Path<String>,
     State(i): State<Arc<UserChat>>,
-) -> Result<impl IntoResponse, impl IntoResponse> {
+) -> impl IntoResponse {
 
     let t = match i.ctx(headers).await {
         Ok(Some(expr)) => expr,

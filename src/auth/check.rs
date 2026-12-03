@@ -45,7 +45,8 @@ pub async fn in_check(
 
     let key:   String = j.key;
     let email: String = j.email;
-    let path = "./static/de_key/user/".to_string() + &email + "/" + &key + ".der";
+    let sstr = dotenv::var("Sstr").expect("Sstr must be set");
+    let path = sstr.to_string() + &email + "/" + &key + ".der";
     //..
     for i in all.iter() {
         if i.split("=").next() == Some("visit") {

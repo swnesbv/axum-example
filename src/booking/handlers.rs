@@ -35,7 +35,7 @@ pub async fn get_search_days(
     headers: HeaderMap,
     State(i): State<Arc<AuthRedis>>,
     Extension(templates): Extension<Templates>,
-) -> Result<impl IntoResponse, impl IntoResponse> {
+) -> impl IntoResponse {
 
     let mut context = Context::new();
 
@@ -59,7 +59,7 @@ pub async fn get_search_days(
     });
     let a: Option<NaiveDate> = v.first().copied();
     let b: Option<NaiveDate> = v.get(1).copied();
-    let mut pr_list = vec!(CheckListPrD::default());
+    let mut pr_list = vec![CheckListPrD::default()];
 
     if a.is_some() & b.is_some() {
         pr_list = match check_prd_list(i.pool.clone(), a, b).await {
@@ -110,7 +110,7 @@ pub async fn get_search_hours(
     headers: HeaderMap,
     State(i): State<Arc<AuthRedis>>,
     Extension(templates): Extension<Templates>,
-) -> Result<impl IntoResponse, impl IntoResponse> {
+) -> impl IntoResponse {
 
     let mut context = Context::new();
 
@@ -134,7 +134,7 @@ pub async fn get_search_hours(
     });
     let a: Option<NaiveDateTime> = v.first().copied();
     let b: Option<NaiveDateTime> = v.get(1).copied();
-    let mut pr_list = vec!(CheckListPrH::default());
+    let mut pr_list = vec![CheckListPrH::default()];
 
     if a.is_some() & b.is_some() {
         pr_list = match check_prh_list(i.pool.clone(), a, b).await {

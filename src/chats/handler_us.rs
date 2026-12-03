@@ -128,7 +128,7 @@ pub async fn chat_user(
     State(state): State<Arc<UserChat>>,
     headers: HeaderMap,
     Extension(templates): Extension<Templates>,
-) -> Result<impl IntoResponse, impl IntoResponse> {
+) -> impl IntoResponse {
 
     let i = match state.ctx(headers).await {
         Ok(Some(expr)) => expr,

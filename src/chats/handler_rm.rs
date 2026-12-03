@@ -155,7 +155,7 @@ pub async fn chat_room(
     State(state): State<Arc<RoomChat>>,
     headers: HeaderMap,
     Extension(templates): Extension<Templates>,
-) -> Result<impl IntoResponse, impl IntoResponse> {
+) -> impl IntoResponse {
 
     let i = match state.ctx(headers).await {
         Ok(Some(expr)) => expr,

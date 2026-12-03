@@ -40,7 +40,7 @@ pub async fn get_creat_group(
     headers: HeaderMap,
     State(i): State<Arc<AuthRedis>>,
     Extension(templates): Extension<Templates>
-) -> Result<impl IntoResponse, impl IntoResponse> {
+) -> impl IntoResponse {
 
     let mut context = Context::new();
 

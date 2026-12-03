@@ -19,7 +19,8 @@ pub async fn get_update_slider(
     Path((id, _)): Path<(i32, i32)>,
     State(i): State<Arc<AuthRedis>>,
     Extension(templates): Extension<Templates>,
-) -> Result<impl IntoResponse, impl IntoResponse> {
+) -> impl IntoResponse {
+
     let mut context = Context::new();
     let t = match i.ctx(headers).await {
         Ok(Some(expr)) => expr,

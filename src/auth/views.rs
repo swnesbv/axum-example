@@ -33,10 +33,7 @@ pub async fn b_claims(
 pub async fn cookie_check(
     headers: HeaderMap
 ) -> bool {
-    if headers.get("Cookie").is_some() {
-        return true;
-    }
-    false
+    headers.get("Cookie").is_some()
 }
 pub async fn get_cookie(
     name: String,

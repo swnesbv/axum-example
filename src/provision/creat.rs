@@ -20,7 +20,7 @@ pub async fn get_creat_days(
     headers: HeaderMap,
     State(i): State<Arc<AuthRedis>>,
     Extension(templates): Extension<Templates>
-) -> Result<impl IntoResponse, impl IntoResponse> {
+) -> impl IntoResponse {
 
     let mut context = Context::new();
 
@@ -115,7 +115,7 @@ pub async fn get_update_days(
     Path(prv_id): Path<String>,
     State(i): State<Arc<AuthRedis>>,
     Extension(templates): Extension<Templates>
-) -> Result<impl IntoResponse, impl IntoResponse> {
+) -> impl IntoResponse {
 
     let mut context = Context::new();
 
@@ -216,7 +216,7 @@ pub async fn get_del_days(
     headers: HeaderMap,
     Path(prv_id): Path<String>,
     State(i): State<Arc<AuthRedis>>,
-) -> Result<impl IntoResponse, impl IntoResponse> {
+) -> impl IntoResponse {
 
     let t = match i.ctx(headers).await {
         Ok(Some(expr)) => expr,
@@ -243,7 +243,7 @@ pub async fn get_creat_hours(
     headers: HeaderMap,
     State(i): State<Arc<AuthRedis>>,
     Extension(templates): Extension<Templates>,
-) -> Result<impl IntoResponse, impl IntoResponse> {
+) -> impl IntoResponse {
 
     let mut context = Context::new();
 
@@ -328,7 +328,7 @@ pub async fn get_update_hours(
     Path(prv_id): Path<String>,
     State(i): State<Arc<AuthRedis>>,
     Extension(templates): Extension<Templates>
-) -> Result<impl IntoResponse, impl IntoResponse> {
+) -> impl IntoResponse {
 
     let mut context = Context::new();
 
@@ -429,7 +429,7 @@ pub async fn get_del_hours(
     headers: HeaderMap,
     Path(prv_id): Path<String>,
     State(i): State<Arc<AuthRedis>>,
-) -> Result<impl IntoResponse, impl IntoResponse> {
+) -> impl IntoResponse {
 
     let t = match i.ctx(headers).await {
         Ok(Some(expr)) => expr,

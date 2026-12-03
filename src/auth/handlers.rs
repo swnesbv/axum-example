@@ -114,16 +114,17 @@ pub async fn post_login(
     );
     //..
 
+    let sstr = dotenv::var("Sstr").expect("Sstr must be set");
     if fs::exists(
-    	"./static/de_key/user/".to_string() + &f.email
+    	sstr.to_string() + &f.email
     ).unwrap() {
-    	fs::remove_dir_all("./static/de_key/user/".to_string() + &f.email).unwrap();
+    	fs::remove_dir_all(sstr.to_string() + &f.email).unwrap();
     }
     let _ = fs::create_dir_all(
-    	"./static/de_key/user/".to_string() + &f.email
+    	sstr.to_string() + &f.email
     );
     let mut buffer = File::create(
-    	format!("./static/de_key/user/{}/{}{}", f.email, dialogue, ".der")
+    	format!("{}{}/{}{}", sstr, f.email, dialogue, ".der")
     ).unwrap();
     let _ = buffer.write_all(&de_key.to_der().unwrap());
 
