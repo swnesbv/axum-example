@@ -18,7 +18,6 @@ pub struct RoomChat {
     pub pool:  PgPool,
     pub conn:  RedisPool,
 }
-
 impl RoomChat {
     pub async fn ctx(
         &self,
@@ -30,7 +29,6 @@ impl RoomChat {
         }
     }
 }
-
 #[derive(Debug)]
 pub struct RoomState {
     pub user_set: HashSet<String>,
@@ -41,11 +39,15 @@ impl RoomState {
     pub fn new() -> Self {
         Self {
             user_set: HashSet::new(),
-            tx: broadcast::channel(1024).0, // увеличил буфер
+            tx:       broadcast::channel(100).0,
         }
     }
 }
-
+impl Default for RoomState {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 
 //..
 #[derive(Debug)]

@@ -12,7 +12,7 @@ use tera::Context;
 
 use crate::{
     common::Templates,
-    chats::models::{RoomChat, DialogueChat, RoomState, Connect, Msg, InOut},
+    chats::models::{RoomChat, DialogueChat, Connect, Msg, InOut},
     chats::repository::{to_room, to_dialogue, ssc_dialogue},
     chats::views::{
         dialogue_joined, insert_msg_room, dialogue_came_out,
@@ -57,11 +57,11 @@ pub async fn ws_handler(
                 }
             };
             {
-                let mut rooms = state.rooms.lock().unwrap();
+                let _ = &state.rooms;
                 channel = connect.channel.clone();
                 let mut room = state.rooms
                     .entry(connect.channel)
-                    .or_insert_with(RoomState::new);
+                    .or_default();
                 tx = Some(room.tx.clone());
 
                 if !room.user_set.contains(&connect.username) {
@@ -139,7 +139,7 @@ pub async fn ws_handler(
     let _ = tx.send(s);
     let _ = dialogue_came_out(state.pool.clone(), i.id, Some(t.txt), c_int).await;
 
-    let mut rooms = state.rooms.lock().unwrap();
+    let _ = &state.rooms;
 
     if let Some(mut room) = state.rooms.get_mut(&channel) {
         room.user_set.remove(&username);
