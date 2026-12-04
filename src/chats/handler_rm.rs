@@ -81,7 +81,6 @@ pub async fn ws_handler(
 
     let tx = tx.unwrap();
     let mut rx = tx.subscribe();
-
     // joined..
     let t: Msg = Msg {
         id: i.id.to_string(),
@@ -136,7 +135,13 @@ pub async fn ws_handler(
 
     let mut rooms = state.rooms.lock().unwrap();
 
-    rooms.get_mut(&channel).unwrap().user_set.remove(&username);
+    if let Some(room) = rooms.get_mut(&channel) {
+        room.user_set.remove(&username);
+        if room.user_set.is_empty() {
+            rooms.remove(&channel);
+        }
+    }
+
 }
 
 

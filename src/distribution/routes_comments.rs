@@ -38,7 +38,7 @@ pub fn rt(state: Arc<AuthRedis>) -> Router {
         ])
         .unwrap();
 
-    let comments_routes = Router::new().without_v07_checks()
+    let comments_routes = Router::new()
             .route(
                 "/update-cmt/user/{name}/cmt/{cid}",
                 get(comments::handlers::get_update_cmt)

@@ -49,7 +49,7 @@ pub fn rt(state: Arc<AuthRedis>) -> Router {
         ])
         .unwrap();
 
-    let photo_routes = Router::new().without_v07_checks()
+    let photo_routes = Router::new()
         .route(
             "/photo",
             get(creat::get_photo)
@@ -69,7 +69,6 @@ pub fn rt(state: Arc<AuthRedis>) -> Router {
             "/collections",
             get(handlers::get_collections)
         )
-        .without_v07_checks()
         .route(
             "/photo-zip/{id}",
             get(handlers::get_slider_photo)

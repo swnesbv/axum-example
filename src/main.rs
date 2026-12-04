@@ -2,6 +2,7 @@ use std::net::{Ipv4Addr, SocketAddr};
 use std::{
     collections::{HashMap, HashSet},
     sync::{Arc, Mutex},
+    time::Duration
 };
 use tokio::sync::broadcast;
 use tokio::net::TcpListener;
@@ -36,39 +37,26 @@ async fn main() {
     let manager   = PostgresConnectionManager::new_from_stringlike(
         &cfg, NoTls
     ).unwrap();
-    let pool     = bb8::Pool::builder().build(manager).await.unwrap();
+    let pool   = bb8::Pool::builder()
+                  .max_size(20)
+                  .connection_timeout(Duration::from_secs(5))
+                  .build(manager).await.unwrap();
     // ..
-    let client   = redis::Client::open("redis://localhost").unwrap();
-    let conn     = bb8::Pool::builder().build(client).await.unwrap();
+    let client = redis::Client::open("redis://localhost").unwrap();
+    let conn   = bb8::Pool::builder().max_size(20).build(client).await.unwrap();
     // ..
-
-    let a = AuthRedis {
+    let a = Arc::new(AuthRedis {
         pool: pool.clone(),
-        conn: conn.clone()
-    };
-    let assets_router = routes_assets::build_rt();
-
-    let photo_router = routes_photo::rt(Arc::new(a.clone()));
-    let index_router = routes_index::rt(Arc::new(a.clone()));
-    let booking_router = routes_booking::rt(Arc::new(a.clone()));
-    let provision_router = routes_provision::rt(Arc::new(a.clone()));
-    let account_router = routes_account::rt(Arc::new(a.clone())).await;
-    let subscription_router = routes_subscriptions::rt(Arc::new(a.clone()));
-    let product_router = routes_products::rt(Arc::new(a.clone()));
-    let purchases_router = routes_purchases::rt(Arc::new(a.clone()));
-    let comments_router = routes_comments::rt(Arc::new(a.clone()));
-    let schedule_router = routes_schedule::rt(Arc::new(a.clone()));
-
+        conn: conn.clone(),
+    });
     let b = RoomChat {
         rooms: Mutex::new(HashMap::new()),
         pool: pool.clone(),
         conn: conn.clone()
     };
     let chat_rm_router = routes_room_chats::rt(Arc::new(b));
-
     let user_set = Mutex::new(HashSet::new());
     let (tx, _rx) = broadcast::channel(100);
-
     let c = UserChat {
         user_set,
         tx,
@@ -78,26 +66,23 @@ async fn main() {
     let chat_us_state = Arc::new(c);
     let chat_us_router = routes_user_chats::rt(chat_us_state);
 
-    let app = Router::new()
-        .merge(assets_router)
-        .merge(index_router)
-        .without_v07_checks()
-        .merge(account_router)
-        .merge(subscription_router)
-        .without_v07_checks()
-        .merge(chat_rm_router)
-        .merge(chat_us_router)
-        .without_v07_checks()
-        .merge(provision_router)
-        .merge(booking_router)
-        .without_v07_checks()
-        .merge(product_router)
-        .without_v07_checks()
-        .merge(purchases_router)
-        .merge(photo_router)
-        .without_v07_checks()
-        .merge(comments_router)
-        .merge(schedule_router);
+    let routers = vec![
+        routes_assets::build_rt(),
+        routes_photo::rt(a.clone()),
+        routes_index::rt(a.clone()),
+        routes_booking::rt(a.clone()),
+        routes_provision::rt(a.clone()),
+        routes_account::rt(a.clone()).await,
+        routes_subscriptions::rt(a.clone()),
+        routes_products::rt(a.clone()),
+        routes_purchases::rt(a.clone()),
+        routes_comments::rt(a.clone()),
+        routes_schedule::rt(a.clone()),
+        chat_rm_router,
+        chat_us_router
+    ];
+    let mut app = Router::new();
+    for r in routers { app = app.merge(r); }
 
     let addr = SocketAddr::from((Ipv4Addr::UNSPECIFIED, 8000));
     let listener = TcpListener::bind(&addr).await.unwrap();

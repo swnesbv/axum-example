@@ -21,14 +21,13 @@ pub fn rt(state: Arc<RoomChat>) -> Router {
         ])
         .unwrap();
 
-    let chats_routes = Router::new().without_v07_checks().nest(
+    let chats_routes = Router::new().nest(
         "/chat-room",
         Router::new()
             // ws
-            .without_v07_checks()
             .route("/rm/{c_int}", get(rm_router))
             .route("/room/{c_int}", get(chat_room))
             .layer(Extension(Arc::new(chat_tera))),
     );
-    Router::new().without_v07_checks().merge(chats_routes.with_state(state))
+    Router::new().merge(chats_routes.with_state(state))
 }

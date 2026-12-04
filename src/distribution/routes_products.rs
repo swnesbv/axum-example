@@ -46,7 +46,7 @@ pub fn rt(state: Arc<AuthRedis>) -> Router {
         ])
         .unwrap();
 
-    let products_routes = Router::new().without_v07_checks().nest(
+    let products_routes = Router::new().nest(
         "/products",
         Router::new()
             .route(
@@ -60,7 +60,6 @@ pub fn rt(state: Arc<AuthRedis>) -> Router {
                 get(products::handlers::get_select)
                 .post(products::handlers::post_select),
             )
-            .without_v07_checks()
             .route("/categories/{i}", get(products::handlers::get_categories))
             .route("/cts/{i}", get(products::handlers::get_cts))
             .route(
@@ -68,5 +67,5 @@ pub fn rt(state: Arc<AuthRedis>) -> Router {
             )
             .layer(Extension(Arc::new(products_tera))),
     );
-    Router::new().without_v07_checks().merge(products_routes.with_state(state))
+    Router::new().merge(products_routes.with_state(state))
 }

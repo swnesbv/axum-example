@@ -49,7 +49,7 @@ pub async fn rt(state: Arc<AuthRedis>) -> Router {
         ])
         .unwrap();
 
-    let auth_routes = Router::new().without_v07_checks().nest(
+    let auth_routes = Router::new().nest(
         "/account",
         Router::new()
             .route(
@@ -57,7 +57,6 @@ pub async fn rt(state: Arc<AuthRedis>) -> Router {
                 get(profile::handlers::users)
                 .post(subscriptions::creat::post_ssc_user)
             )
-            .without_v07_checks()
             .route("/user/{name}",
                 get(profile::handlers::user)
                 .post(comments::creat::post_creat_cmt_user)
@@ -82,7 +81,6 @@ pub async fn rt(state: Arc<AuthRedis>) -> Router {
                 get(profile::accreditation::get_password_change)
                 .post(profile::accreditation::post_password_change)
             )
-            .without_v07_checks()
             .route(
                 "/delete-user/{uaer_id}",
                 get(profile::accreditation::get_del_user)
@@ -96,7 +94,6 @@ pub async fn rt(state: Arc<AuthRedis>) -> Router {
                 get(import_export::handlers::get_export_users)
                 .post(import_export::handlers::post_export_users)
             )
-            // .without_v07_checks()
             // .route(
             //     "/del-comment/{}",
             //     get(comments::handlers::get_update_cmt)
@@ -106,7 +103,6 @@ pub async fn rt(state: Arc<AuthRedis>) -> Router {
             .layer(Extension(Arc::new(user_tera.clone())))
     );
     Router::new()
-        .without_v07_checks()
         .merge(auth_routes.with_state(state))
 
 }

@@ -75,7 +75,7 @@ pub fn rt(state: Arc<AuthRedis>) -> Router {
         ])
         .unwrap();
 
-    let provision_routes = Router::new().without_v07_checks().nest(
+    let provision_routes = Router::new().nest(
         "/provision",
         Router::new()
             .route("/all-days", get(provision::handlers::get_all_days))
@@ -85,19 +85,16 @@ pub fn rt(state: Arc<AuthRedis>) -> Router {
                 get(provision::creat::get_creat_days)
                 .post(provision::creat::post_creat_days)
             )
-            .without_v07_checks()
             .route(
                 "/update-days/{prv_id}",
                 get(provision::creat::get_update_days)
                 .post(provision::creat::post_update_days)
             )
-            .without_v07_checks()
             .route(
                 "/detail-days/{prv_id}",
                 get(provision::handlers::get_detail_days)
                 .post(provision::handlers::post_detail_days)
             )
-            .without_v07_checks()
             .route(
                 "/delete-days/{prv_id}",
                 get(provision::creat::get_del_days)
@@ -107,25 +104,22 @@ pub fn rt(state: Arc<AuthRedis>) -> Router {
                 get(provision::creat::get_creat_hours)
                 .post(provision::creat::post_creat_hours)
             )
-            .without_v07_checks()
             .route(
                 "/update-hours/{prv_id}",
                 get(provision::creat::get_update_hours)
                 .post(provision::creat::post_update_hours)
             )
-            .without_v07_checks()
             .route(
                 "/detail-hours/{prv_id}",
                 get(provision::handlers::get_detail_hours)
                 .post(provision::handlers::post_detail_hours)
             )
-            .without_v07_checks()
             .route(
                 "/delete-hours/{prv_id}",
                 get(provision::creat::get_del_days)
             )
             .layer(Extension(Arc::new(provision_tera)))
     );
-    Router::new().without_v07_checks()
+    Router::new()
     .merge(provision_routes.with_state(state))
 }

@@ -18,7 +18,6 @@ use crate::{
     },
 };
 
-
 fn check_username(
     state: &UserChat,
     string: &mut String,
