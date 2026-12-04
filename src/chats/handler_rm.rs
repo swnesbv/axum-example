@@ -58,21 +58,25 @@ pub async fn ws_handler(
             };
             {
                 let mut rooms = state.rooms.lock().unwrap();
-
                 channel = connect.channel.clone();
-                let room = rooms.entry(connect.channel).or_insert_with(RoomState::new);
+                let mut room = state.rooms
+                    .entry(connect.channel)
+                    .or_insert_with(RoomState::new);
                 tx = Some(room.tx.clone());
 
                 if !room.user_set.contains(&connect.username) {
-                    room.user_set.insert(connect.username.to_owned());
-                    username = connect.username.clone();
+                    room.user_set.insert(connect.username.clone());
+                    username = connect.username;
+                } else {
+                    let _ = sender
+                        .send(Message::Text("Username already taken.".into()))
+                        .await;
+                    return;
                 }
             }
-            if tx.is_some() && !username.is_empty() {
-                break;
-            } else {
+            if tx.is_none() || username.is_empty() {
                 let _ = sender
-                    .send(Message::Text(String::from("Username already taken.").into()))
+                    .send(Message::Text("Username already taken.".into()))
                     .await;
                 return;
             }
@@ -128,17 +132,20 @@ pub async fn ws_handler(
     }
 
     // out..
-    let t: InOut = InOut {txt: format!("{} left.", username)};
+    let t = InOut {
+        txt: format!("{} left.", username),
+    };
     let s: String = serde_json::to_string(&t).unwrap();
     let _ = tx.send(s);
     let _ = dialogue_came_out(state.pool.clone(), i.id, Some(t.txt), c_int).await;
 
     let mut rooms = state.rooms.lock().unwrap();
 
-    if let Some(room) = rooms.get_mut(&channel) {
+    if let Some(mut room) = state.rooms.get_mut(&channel) {
         room.user_set.remove(&username);
         if room.user_set.is_empty() {
-            rooms.remove(&channel);
+            drop(room);
+            state.rooms.remove(&channel);
         }
     }
 

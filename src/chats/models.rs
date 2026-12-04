@@ -1,55 +1,56 @@
-use std::{collections::{HashMap, HashSet}, sync::Mutex};
+use std::collections::HashSet;
+use dashmap::{DashMap, DashSet};
 use serde::{Deserialize, Serialize};
-use axum::{
-    http::header::{HeaderMap},
-};
+use axum::http::header::HeaderMap;
 use tokio::sync::broadcast;
 use chrono::{DateTime, Utc};
 
 use crate::{
     util::date_config::date_format,
     common::{PgPool, RedisPool},
-    auth::models::{AuToken},
-    auth::check::in_check
+    auth::models::AuToken,
+    auth::check::in_check,
 };
 
 #[derive(Debug)]
 pub struct RoomChat {
-    pub rooms: Mutex<HashMap<String, RoomState>>,
+    pub rooms: DashMap<String, RoomState>,
     pub pool:  PgPool,
-    pub conn:  RedisPool
+    pub conn:  RedisPool,
 }
+
 impl RoomChat {
     pub async fn ctx(
-        &self, headers: HeaderMap
+        &self,
+        headers: HeaderMap,
     ) -> Result<Option<AuToken>, Option<String>> {
-        let conn = &self.conn;
-        match in_check(conn.clone(), headers).await {
+        match in_check(self.conn.clone(), headers).await {
             Ok(expr) => Ok(expr),
             Err(_)   => Ok(None),
         }
     }
 }
+
 #[derive(Debug)]
 pub struct RoomState {
     pub user_set: HashSet<String>,
     pub tx:       broadcast::Sender<String>,
 }
 
-#[allow(clippy::all)]
 impl RoomState {
     pub fn new() -> Self {
         Self {
             user_set: HashSet::new(),
-            tx:       broadcast::channel(100).0,
+            tx: broadcast::channel(1024).0, // увеличил буфер
         }
     }
 }
 
 
+//..
 #[derive(Debug)]
 pub struct UserChat {
-    pub user_set: Mutex<HashSet<String>>,
+    pub user_set: DashSet<String>,
     pub tx:       broadcast::Sender<String>,
     pub pool:     PgPool,
     pub conn:     RedisPool

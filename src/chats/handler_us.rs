@@ -18,14 +18,8 @@ use crate::{
     },
 };
 
-fn check_username(
-    state: &UserChat,
-    string: &mut String,
-    name: &str
-) {
-    let mut user_set = state.user_set.lock().unwrap();
-    if !user_set.contains(name) {
-        user_set.insert(name.to_owned());
+fn check_username(state: &UserChat, string: &mut String, name: &str) {
+    if state.user_set.insert(name.to_owned()) {
         string.push_str(name);
     }
 }
@@ -109,7 +103,7 @@ async fn ws_handler(
     let _ = state.tx.send(s);
     let _ = insert_came_out(state.pool.clone(), i.id, Some(t.txt)).await;
 
-    state.user_set.lock().unwrap().remove(&username);
+    state.user_set.remove(&username);
 }
 
 

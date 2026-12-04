@@ -1,9 +1,10 @@
 use std::net::{Ipv4Addr, SocketAddr};
 use std::{
     collections::{HashMap, HashSet},
-    sync::{Arc, Mutex},
+    sync::{Arc},
     time::Duration
 };
+use dashmap::DashMap;
 use tokio::sync::broadcast;
 use tokio::net::TcpListener;
 use tokio_postgres::NoTls;
@@ -49,16 +50,17 @@ async fn main() {
         pool: pool.clone(),
         conn: conn.clone(),
     });
+    //..
     let b = RoomChat {
-        rooms: Mutex::new(HashMap::new()),
+        rooms: DashMap::new(),
         pool: pool.clone(),
-        conn: conn.clone()
+        conn: conn.clone(),
     };
     let chat_rm_router = routes_room_chats::rt(Arc::new(b));
-    let user_set = Mutex::new(HashSet::new());
+    //..
     let (tx, _rx) = broadcast::channel(100);
     let c = UserChat {
-        user_set,
+        user_set: DashSet::new(),
         tx,
         pool: pool.clone(),
         conn: conn.clone(),
