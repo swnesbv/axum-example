@@ -37,6 +37,7 @@ async fn main() {
     let manager   = PostgresConnectionManager::new_from_stringlike(
         &cfg, NoTls
     ).unwrap();
+    // ..
     let pool   = bb8::Pool::builder()
                   .max_size(20)
                   .connection_timeout(Duration::from_secs(5))
@@ -49,14 +50,11 @@ async fn main() {
         pool: pool.clone(),
         conn: conn.clone(),
     });
-    //..
     let b = RoomChat {
         rooms: DashMap::new(),
         pool: pool.clone(),
         conn: conn.clone(),
     };
-    let chat_rm_router = routes_room_chats::rt(Arc::new(b));
-    //..
     let (tx, _rx) = broadcast::channel(100);
     let c = UserChat {
         user_set: DashSet::new(),
@@ -64,8 +62,9 @@ async fn main() {
         pool: pool.clone(),
         conn: conn.clone(),
     };
-    let chat_us_state = Arc::new(c);
-    let chat_us_router = routes_user_chats::rt(chat_us_state);
+    //..
+    let chat_rm_router = routes_room_chats::rt(Arc::new(b));
+    let chat_us_router = routes_user_chats::rt(Arc::new(c));
 
     let routers = vec![
         routes_assets::build_rt(),

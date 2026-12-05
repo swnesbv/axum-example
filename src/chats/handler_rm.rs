@@ -12,7 +12,7 @@ use tera::Context;
 
 use crate::{
     common::Templates,
-    chats::models::{RoomChat, DialogueChat, Connect, Msg, InOut},
+    chats::models::{RoomChat, DialogueChat, RoomState, Connect, Msg, InOut},
     chats::repository::{to_room, to_dialogue, ssc_dialogue},
     chats::views::{
         dialogue_joined, insert_msg_room, dialogue_came_out,
@@ -57,26 +57,22 @@ pub async fn ws_handler(
                 }
             };
             {
-                let _ = &state.rooms;
+                let rooms = &state.rooms;
+
                 channel = connect.channel.clone();
-                let mut room = state.rooms
-                    .entry(connect.channel)
-                    .or_default();
+                let mut room = rooms.entry(connect.channel).or_insert_with(RoomState::new);
                 tx = Some(room.tx.clone());
 
                 if !room.user_set.contains(&connect.username) {
-                    room.user_set.insert(connect.username.clone());
-                    username = connect.username;
-                } else {
-                    let _ = sender
-                        .send(Message::Text("Username already taken.".into()))
-                        .await;
-                    return;
+                    room.user_set.insert(connect.username.to_owned());
+                    username = connect.username.clone();
                 }
             }
-            if tx.is_none() || username.is_empty() {
+            if tx.is_some() && !username.is_empty() {
+                break;
+            } else {
                 let _ = sender
-                    .send(Message::Text("Username already taken.".into()))
+                    .send(Message::Text(String::from("Username already taken.").into()))
                     .await;
                 return;
             }
@@ -85,6 +81,7 @@ pub async fn ws_handler(
 
     let tx = tx.unwrap();
     let mut rx = tx.subscribe();
+
     // joined..
     let t: Msg = Msg {
         id: i.id.to_string(),
@@ -132,23 +129,14 @@ pub async fn ws_handler(
     }
 
     // out..
-    let t = InOut {
-        txt: format!("{} left.", username),
-    };
+    let t: InOut = InOut {txt: format!("{} left.", username)};
     let s: String = serde_json::to_string(&t).unwrap();
     let _ = tx.send(s);
     let _ = dialogue_came_out(state.pool.clone(), i.id, Some(t.txt), c_int).await;
 
-    let _ = &state.rooms;
+    let rooms = &state.rooms;
 
-    if let Some(mut room) = state.rooms.get_mut(&channel) {
-        room.user_set.remove(&username);
-        if room.user_set.is_empty() {
-            drop(room);
-            state.rooms.remove(&channel);
-        }
-    }
-
+    rooms.get_mut(&channel).unwrap().user_set.remove(&username);
 }
 
 

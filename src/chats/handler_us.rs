@@ -18,8 +18,15 @@ use crate::{
     },
 };
 
-fn check_username(state: &UserChat, string: &mut String, name: &str) {
-    if state.user_set.insert(name.to_owned()) {
+
+fn check_username(
+    state: &UserChat,
+    string: &mut String,
+    name: &str
+) {
+    let user_set = &state.user_set;
+    if !user_set.contains(name) {
+        user_set.insert(name.to_owned());
         string.push_str(name);
     }
 }
