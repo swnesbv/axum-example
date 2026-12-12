@@ -1,0 +1,100 @@
+
+.fira_code {
+  font-family: "Fira Code", monospace;
+  font-optical-sizing: auto;
+  font-weight: 300;
+  font-style: normal;
+}
+.badge {
+    font-family: "Fira Code";
+    font-weight: 300 !important;
+    font-style: normal !important;
+}
+
+.num{
+    width: 20%;
+    overflow: hidden;
+    float: right;
+}
+.chat{
+    width: 80%;
+}
+.ch_img{
+    width: 100%;
+}
+.js_chat{
+    font-size: 75%;
+}
+.js_chat{
+    word-wrap: break-word;;
+}
+
+.flex_cont{
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: stretch;
+    align-content: flex-start;
+}
+.flex_start{
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: flex-start;
+    align-content: stretch;
+}
+.li_comment{
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    align-content: space-between;
+}
+.flex_container{
+    display: flex;
+    justify-content: flex-start;
+    align-items: flex-start;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: flex-start;
+}
+.flex-login{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    flex-wrap: wrap;
+    align-content: center;
+}
+.base_main{
+    min-height: 80vh;
+}
+.height_60{
+    min-height: 60vh;
+}
+.num hr{
+    margin: 0;
+}
+html,
+body{
+    overflow-x: hidden;
+}
+li{
+    list-style-type: none;
+}
+
+a{
+    text-decoration: none;
+}
+
+@media (max-width:1024px){
+    .num{
+        min-width: 100%;
+    }
+    .chat{
+        width: 100%;
+    }
+}

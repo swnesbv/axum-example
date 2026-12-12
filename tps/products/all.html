@@ -1,0 +1,141 @@
+{% extends "base" %}
+{% block title %} all products {% endblock title %}
+{% block content %}
+
+{% block css %}<link href="/assets/css/rating.css" rel="stylesheet">{% endblock %}
+
+<h1 class="container lead my-3">all products</h1>
+
+{% for i in all %}
+<div class="card mb-2">
+<div class="card-body">
+
+	<ul class="list-group list-group-flush">
+		{% include "completed" %}
+		<li class="list-group-item">
+			<sup class="badge text-bg-light">id</sup>
+				{{ i.id }}
+		<sup class="badge text-bg-light">owner</sup>
+			{{ i.user_id }}
+		</li>
+		<li class="list-group-item">
+			<sup class="badge text-bg-light">title</sup>
+				{{ i.title }}
+		</li>
+
+		{% if i.categories %}
+		<li class="list-group-item">
+		<sup class="badge text-bg-light">categories</sup>
+		{% for c in i.categories %}
+			{{ c }}
+		{% endfor %}
+		</li>
+		{% endif %}
+
+		{% if i.cts %}
+		<li class="list-group-item">
+		<sup class="badge text-bg-light">cts</sup>
+		<a class="btn btn-outline-primary btn-sm me-2" href="/products/cts/{% for c in i.cts %}{{ c }},{% endfor %}">
+				{% for c in i.cts %}
+				<sup class="me-2">{{ c }}</sup>
+				{% endfor %}
+		</a>
+		</li>
+		{% endif %}
+	</ul>
+
+	{% if i.amount %}
+	<sup>amount</sup>
+	<ul class="list-group list-group-horizontal my-2">
+		{% if i.amount.container %}
+		<li class="list-group-item">
+			<sup class="badge text-bg-light">container</sup>
+				<sub>{{ i.amount.container }}</sub>
+		</li>
+		{% endif %}
+		{% if i.amount.boxes %}
+		<li class="list-group-item">
+			<sup class="badge text-bg-light">boxes</sup>
+				<sub>{{ i.amount.boxes }}</sub>
+		</li>
+		{% endif %}
+		{% if i.amount.carton %}
+		<li class="list-group-item">
+			<sup class="badge text-bg-light">carton</sup>
+				<sub>{{ i.amount.carton }}</sub>
+		</li>
+		{% endif %}
+		{% if i.amount.units %}
+		<li class="list-group-item">
+			<sup class="badge text-bg-light">units</sup>
+				<sub>{{ i.amount.units }}</sub>
+		</li>
+		{% endif %}
+	</ul>
+	{% endif %}
+
+	{% if i.price %}
+	<sup>price</sup>
+	<ul class="list-group list-group-horizontal my-2">
+		{% if i.price.container %}
+		<li class="list-group-item">
+			<sup class="badge text-bg-light">container</sup>
+				<sub>{{ i.price.container }}</sub>
+		</li>
+		{% endif %}
+		{% if i.price.container %}
+		<li class="list-group-item">
+			<sup class="badge text-bg-light">boxes</sup>
+				<sub>{{ i.price.boxes }}</sub>
+		</li>
+		{% endif %}
+		{% if i.price.container %}
+		<li class="list-group-item">
+			<sup class="badge text-bg-light">carton</sup>
+				<sub>{{ i.price.carton }}</sub>
+		</li>
+		{% endif %}
+		{% if i.price.container %}
+		<li class="list-group-item">
+			<sup class="badge text-bg-light">units</sup>
+				<sub>{{ i.price.units }}</sub>
+		</li>
+		{% endif %}
+	</ul>
+	{% endif %}
+	</ul>
+	{% include "created_updated" %}
+</div>
+
+<div class="rating">
+
+  <input type="radio" id="star-1" name="rating" value="1">
+  <label for="star-1" title="Оценка «1»"></label>
+
+  <input type="radio" id="star-2" name="rating" value="2">
+  <label for="star-2" title="Оценка «2»"></label>
+
+  <input type="radio" id="star-3" name="rating" value="3">
+  <label for="star-3" title="Оценка «3»"></label>
+
+  <input type="radio" id="star-4" name="rating" value="4">
+  <label for="star-4" title="Оценка «4»"></label>
+
+  <input type="radio" id="star-5" name="rating" value="5">
+  <label for="star-5" title="Оценка «5»"></label>
+
+</div>
+
+<div class="card-footer">
+<a class="btn btn-outline-primary btn-sm me-2" href="/products/detail/{{ i.id }}">
+	details
+</a>
+<a class="btn btn-outline-primary btn-sm" href="/purchases/order/{{ i.id }}">
+	order
+</a>
+</div>
+
+</div>
+
+{% endfor %}
+{% endblock content %}
