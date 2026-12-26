@@ -1,4 +1,4 @@
-use axum::http::header::{HeaderMap, COOKIE};
+use axum::http::header::{COOKIE, HeaderMap};
 use jwt_simple::prelude::*;
 
 use crate::auth::models::AuToken;
@@ -21,13 +21,12 @@ pub async fn b_claims(
     visit: String,
 ) -> Result<JWTClaims<AuToken>, Option<jwt_simple::Error>> {
     let key = key.to_vec();
-    let decrypted = tokio::task::spawn_blocking(
-        move || -> Result<JWTClaims<AuToken>, jwt_simple::Error> {
+    let decrypted =
+        tokio::task::spawn_blocking(move || -> Result<JWTClaims<AuToken>, jwt_simple::Error> {
             let k = RsaOaepDecryptionKey::from_der(&key)?;
             k.decrypt_token::<AuToken>(&visit, None)
-        },
-    )
-    .await;
+        })
+        .await;
 
     match decrypted {
         Ok(Ok(claims)) => Ok(claims),

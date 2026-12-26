@@ -1,43 +1,101 @@
-use axum::{body::Body, http::{Response, StatusCode}};
+use crate::{common::PgPool, photo::models::Collections, products::models::ProductsSlider};
+use axum::{
+    body::Body,
+    http::{Response, StatusCode},
+};
 use serde_json::Value;
-use crate::{common::PgPool, products::models::ProductsSlider, photo::models::{Collections}};
 
-fn to_vec(v: Value) -> Vec<String> { v.as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(str::to_string)).collect()).unwrap_or_default() }
+fn to_vec(v: Value) -> Vec<String> {
+    v.as_array()
+        .map(|a| {
+            a.iter()
+                .filter_map(|x| x.as_str().map(str::to_string))
+                .collect()
+        })
+        .unwrap_or_default()
+}
 // FIX: санитизация текста cookie (';' и переводы строк ломают парсинг)
-fn clean(s: &str) -> String { s.replace(';', ".").replace(['\n', '\r'], " ") }
+fn clean(s: &str) -> String {
+    s.replace(';', ".").replace(['\n', '\r'], " ")
+}
 
-pub async fn slider_id(pool: PgPool, id: i32, user_id: i32) -> Result<ProductsSlider, Option<String>> {
+pub async fn slider_id(
+    pool: PgPool,
+    id: i32,
+    user_id: i32,
+) -> Result<ProductsSlider, Option<String>> {
     let pg = pool.get().await.map_err(|e| Some(e.to_string()))?;
-    let i = pg.query_one("SELECT * FROM slider WHERE id=$1 AND user_id=$2;", &[&id, &user_id]).await.map_err(|e| Some(e.to_string()))?;
+    let i = pg
+        .query_one(
+            "SELECT * FROM slider WHERE id=$1 AND user_id=$2;",
+            &[&id, &user_id],
+        )
+        .await
+        .map_err(|e| Some(e.to_string()))?;
     Ok(ProductsSlider {
-        id: i.get("id"), user_id: i.get("user_id"),
-        to_product: i.try_get::<_, Option<i32>>("to_product").map_err(|e| Some(e.to_string()))?.unwrap_or(0),
-        title: to_vec(i.get("title")), description: to_vec(i.get("description")), img: to_vec(i.get("img")),
-        completed: i.get("completed"), created_at: i.get("created_at"), updated_at: i.get("updated_at"),
+        id: i.get("id"),
+        user_id: i.get("user_id"),
+        to_product: i
+            .try_get::<_, Option<i32>>("to_product")
+            .map_err(|e| Some(e.to_string()))?
+            .unwrap_or(0),
+        title: to_vec(i.get("title")),
+        description: to_vec(i.get("description")),
+        img: to_vec(i.get("img")),
+        completed: i.get("completed"),
+        created_at: i.get("created_at"),
+        updated_at: i.get("updated_at"),
     })
 }
-pub async fn zip_collection(pool: PgPool, user_id: i32) -> Result<Vec<Collections>, Option<String>> {
+pub async fn zip_collection(
+    pool: PgPool,
+    user_id: i32,
+) -> Result<Vec<Collections>, Option<String>> {
     let pg = pool.get().await.map_err(|e| Some(e.to_string()))?;
-    let rows = pg.query("SELECT * FROM collections WHERE user_id=$1;", &[&user_id]).await.map_err(|e| Some(e.to_string()))?;
-    Ok(rows.iter().map(|i| Collections {
-        id: i.get("id"), user_id: i.get("user_id"),
-        to_product: i.try_get::<_, Option<i32>>("to_product").ok().flatten().unwrap_or(0),
-        img: to_vec(i.get("img")), completed: i.get("completed"), created_at: i.get("created_at"), updated_at: i.get("updated_at"),
-    }).collect())
+    let rows = pg
+        .query("SELECT * FROM collections WHERE user_id=$1;", &[&user_id])
+        .await
+        .map_err(|e| Some(e.to_string()))?;
+    Ok(rows
+        .iter()
+        .map(|i| Collections {
+            id: i.get("id"),
+            user_id: i.get("user_id"),
+            to_product: i
+                .try_get::<_, Option<i32>>("to_product")
+                .ok()
+                .flatten()
+                .unwrap_or(0),
+            img: to_vec(i.get("img")),
+            completed: i.get("completed"),
+            created_at: i.get("created_at"),
+            updated_at: i.get("updated_at"),
+        })
+        .collect())
 }
 pub async fn sl_photo(pool: PgPool, id: i32) -> Result<Option<Vec<String>>, Option<String>> {
     let pg = pool.get().await.map_err(|e| Some(e.to_string()))?;
-    let row = pg.query_one("SELECT img FROM slider WHERE id=$1;", &[&id]).await.map_err(|e| Some(e.to_string()))?;
+    let row = pg
+        .query_one("SELECT img FROM slider WHERE id=$1;", &[&id])
+        .await
+        .map_err(|e| Some(e.to_string()))?;
     let v: Option<Value> = row.get("img");
     Ok(Some(to_vec(v.unwrap_or(Value::Null))))
 }
 
 pub fn del_msg(err: String, alert: String, url: String) -> Response<Body> {
     let token = clean(&format!("{err},{alert}"));
-    Response::builder().status(StatusCode::FOUND)
+    Response::builder()
+        .status(StatusCode::FOUND)
         .header("Location", url)
         // FIX: Path=/ (cookie виден на всей странице, а не только на пути редиректа)
-        .header("Set-Cookie", format!("to_msg={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=60"))
-        .body(Body::empty()).unwrap()
+        .header(
+            "Set-Cookie",
+            format!("to_msg={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=60"),
+        )
+        .body(Body::empty())
+        .unwrap()
 }
-pub async fn add_msg(err: String, alert: String, url: String) -> Response<Body> { del_msg(err, alert, url) }
+pub async fn add_msg(err: String, alert: String, url: String) -> Response<Body> {
+    del_msg(err, alert, url)
+}

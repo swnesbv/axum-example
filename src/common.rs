@@ -1,17 +1,16 @@
-use std::sync::Arc;
-use tera::Tera;
 use axum::{
     extract::{FromRef, FromRequestParts},
     http::request::Parts,
     http::{HeaderMap, StatusCode},
 };
 use bb8_postgres::PostgresConnectionManager;
+use std::sync::Arc;
+use tera::Tera;
 use tokio_postgres::NoTls;
-
 
 pub type Templates = Arc<Tera>;
 
-pub type PgPool    = bb8::Pool<PostgresConnectionManager<NoTls>>;
+pub type PgPool = bb8::Pool<PostgresConnectionManager<NoTls>>;
 pub type RedisPool = bb8::Pool<bb8_redis::RedisConnectionManager>;
 
 pub struct RedisConn(pub bb8::PooledConnection<'static, bb8_redis::RedisConnectionManager>);
@@ -22,9 +21,7 @@ where
 {
     type Rejection = (StatusCode, String);
 
-    async fn from_request_parts(
-        _parts: &mut Parts, state: &S
-    ) -> Result<Self, Self::Rejection> {
+    async fn from_request_parts(_parts: &mut Parts, state: &S) -> Result<Self, Self::Rejection> {
         let rd = RedisPool::from_ref(state);
         let conn = rd
             .get_owned()
@@ -37,19 +34,19 @@ where
 #[derive(Clone, Debug)]
 pub struct DoubleConn {
     pub pool: PgPool,
-    pub conn: RedisPool
+    pub conn: RedisPool,
 }
 
+use serde_json::map::Iter as MapIter;
 use serde_json::{Value, json};
 use std::iter::Enumerate;
-use std::str::Chars;
 use std::slice::Iter;
-use serde_json::map::Iter as MapIter;
+use std::str::Chars;
 
 pub enum KvIter<'a> {
-    StrIter ( Enumerate<Chars<'a>>),
-    ArrIter (Enumerate<Iter<'a, Value>>),
-    MapIter (MapIter<'a>),
+    StrIter(Enumerate<Chars<'a>>),
+    ArrIter(Enumerate<Iter<'a, Value>>),
+    MapIter(MapIter<'a>),
 }
 impl<'a> Iterator for KvIter<'a> {
     type Item = (Value, Value);
@@ -85,7 +82,9 @@ impl IntoKvIter for Value {
 }
 
 pub fn to_token(headers: HeaderMap, name: String) -> Result<Option<String>, Option<String>> {
-    let Some(h) = headers.get("Cookie") else { return Err(None) };
+    let Some(h) = headers.get("Cookie") else {
+        return Err(None);
+    };
     let s = h.to_str().map_err(|e| Some(e.to_string()))?;
     Ok(s.split(';')
         .filter_map(|p| p.trim().split_once('='))
@@ -93,17 +92,20 @@ pub fn to_token(headers: HeaderMap, name: String) -> Result<Option<String>, Opti
         .map(|(_, v)| v.to_string()))
 }
 
-
 pub fn parse_dt(s: &str) -> Option<chrono::NaiveDateTime> {
     let s = s.trim();
-    for f in ["%Y-%m-%dT%H:%M", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d %H:%M:%S"] {
+    for f in [
+        "%Y-%m-%dT%H:%M",
+        "%Y-%m-%dT%H:%M:%S",
+        "%Y-%m-%d %H:%M",
+        "%Y-%m-%d %H:%M:%S",
+    ] {
         if let Ok(d) = chrono::NaiveDateTime::parse_from_str(s, f) {
             return Some(d);
         }
     }
     None
 }
-
 
 pub fn to_bool(c: &str) -> Option<bool> {
     match c.trim().to_lowercase().as_str() {
@@ -113,9 +115,7 @@ pub fn to_bool(c: &str) -> Option<bool> {
     }
 }
 pub fn to_vec_bool(v: Vec<&str>) -> Option<Vec<bool>> {
-    v.iter()
-        .map(|i| to_bool(i))
-        .collect()
+    v.iter().map(|i| to_bool(i)).collect()
 }
 
 /*fn main() {

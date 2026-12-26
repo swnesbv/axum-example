@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use axum::http::header::{HeaderMap, COOKIE};
+use axum::http::header::{COOKIE, HeaderMap};
 use redis::AsyncCommands;
 
 use crate::{
@@ -64,10 +64,7 @@ pub async fn in_check(
 
     // --- Redis: сессия ---
     let mut rds = conn.get().await.map_err(|e| Some(e.to_string()))?;
-    let raw: Option<String> = rds
-        .get(session)
-        .await
-        .map_err(|e| Some(e.to_string()))?;
+    let raw: Option<String> = rds.get(session).await.map_err(|e| Some(e.to_string()))?;
     let Some(raw) = raw else {
         return Ok(None); // сессии нет или истёк TTL
     };
@@ -103,6 +100,8 @@ pub async fn in_check(
     if token.id <= 0 || token.username.is_empty() {
         return Ok(None);
     }
-    if token.email != j.email { return Ok(None) }
+    if token.email != j.email {
+        return Ok(None);
+    }
     Ok(Some(token))
 }

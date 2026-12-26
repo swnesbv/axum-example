@@ -7,10 +7,10 @@ use std::{
 };
 
 use axum::{
-    extract::{Multipart, State},
-    http::{header::HeaderMap, StatusCode},
-    response::{Html, IntoResponse, Redirect, Response},
     Extension,
+    extract::{Multipart, State},
+    http::{StatusCode, header::HeaderMap},
+    response::{Html, IntoResponse, Redirect, Response},
 };
 use chrono::Utc;
 use tera::Context;
@@ -99,9 +99,7 @@ fn clip(s: &str, n: usize) -> String {
 
 /// Путь картинки от клиента должен лежать в каталоге самого пользователя.
 fn img_path_ok(p: &str, prefixes: &[String]) -> bool {
-    !p.contains("..")
-        && !p.contains('\\')
-        && prefixes.iter().any(|x| p.starts_with(x.as_str()))
+    !p.contains("..") && !p.contains('\\') && prefixes.iter().any(|x| p.starts_with(x.as_str()))
 }
 
 /// Принадлежит ли продукт пользователю.
@@ -168,8 +166,7 @@ fn extract_zip(data: Vec<u8>, user_id: i32) -> Result<Vec<String>, String> {
         let out_path = format!("{}/{}", dir, name);
         let mut out = File::create(&out_path).map_err(|e| e.to_string())?;
         // Ограничение реального объёма (заявленный size в заголовке можно подделать).
-        io::copy(&mut (&mut entry).take(MAX_IMG_BYTES), &mut out)
-            .map_err(|e| e.to_string())?;
+        io::copy(&mut (&mut entry).take(MAX_IMG_BYTES), &mut out).map_err(|e| e.to_string())?;
 
         urls.push(format!(
             "/assets/photo/slider/{}/{}/{}",
@@ -194,7 +191,14 @@ pub async fn get_creat_slider(
     let t = match i.ctx(headers).await {
         Ok(Some(t)) => t,
         Ok(None) | Err(None) => return Redirect::to("/account/login").into_response(),
-        Err(Some(err)) => return fail(&templates, "creat_photo", StatusCode::INTERNAL_SERVER_ERROR, &err),
+        Err(Some(err)) => {
+            return fail(
+                &templates,
+                "creat_photo",
+                StatusCode::INTERNAL_SERVER_ERROR,
+                &err,
+            );
+        }
     };
 
     let products = match user_products(i.pool.clone(), t.id).await {
@@ -205,7 +209,7 @@ pub async fn get_creat_slider(
                 "creat_photo",
                 StatusCode::INTERNAL_SERVER_ERROR,
                 &format!("{:?}", e),
-            )
+            );
         }
     };
     let collection = match zip_collection(i.pool.clone(), t.id).await {
@@ -216,7 +220,7 @@ pub async fn get_creat_slider(
                 "creat_photo",
                 StatusCode::INTERNAL_SERVER_ERROR,
                 &e.unwrap_or_default(),
-            )
+            );
         }
     };
 
@@ -236,20 +240,44 @@ pub async fn post_creat_slider(
     let t = match i.ctx(headers).await {
         Ok(Some(t)) => t,
         Ok(None) | Err(None) => return no_auth(&templates, "creat_photo"),
-        Err(Some(err)) => return fail(&templates, "creat_photo", StatusCode::INTERNAL_SERVER_ERROR, &err),
+        Err(Some(err)) => {
+            return fail(
+                &templates,
+                "creat_photo",
+                StatusCode::INTERNAL_SERVER_ERROR,
+                &err,
+            );
+        }
     };
 
     // Продукт должен принадлежать пользователю (защита от IDOR).
     match owns_product(&i, t.id, f.to_product).await {
         Ok(true) => {}
         Ok(false) => {
-            return fail(&templates, "creat_photo", StatusCode::FORBIDDEN, "продукт не найден")
+            return fail(
+                &templates,
+                "creat_photo",
+                StatusCode::FORBIDDEN,
+                "продукт не найден",
+            );
         }
-        Err(e) => return fail(&templates, "creat_photo", StatusCode::INTERNAL_SERVER_ERROR, &e),
+        Err(e) => {
+            return fail(
+                &templates,
+                "creat_photo",
+                StatusCode::INTERNAL_SERVER_ERROR,
+                &e,
+            );
+        }
     }
 
     if f.on_off.len() != f.img.len() {
-        return fail(&templates, "creat_photo", StatusCode::BAD_REQUEST, "некорректная форма");
+        return fail(
+            &templates,
+            "creat_photo",
+            StatusCode::BAD_REQUEST,
+            "некорректная форма",
+        );
     }
 
     // Картинки можно брать только из каталога пользователя
@@ -270,13 +298,21 @@ pub async fn post_creat_slider(
             continue;
         }
         if !img_path_ok(img, &prefixes) {
-            return fail(&templates, "creat_photo", StatusCode::BAD_REQUEST, "недопустимый путь к картинке");
+            return fail(
+                &templates,
+                "creat_photo",
+                StatusCode::BAD_REQUEST,
+                "недопустимый путь к картинке",
+            );
         }
         if path.len() >= MAX_SLIDES {
             break;
         }
         path.push(img.clone());
-        title.push(clip(f.title.get(idx).map(String::as_str).unwrap_or(""), MAX_TITLE_CHARS));
+        title.push(clip(
+            f.title.get(idx).map(String::as_str).unwrap_or(""),
+            MAX_TITLE_CHARS,
+        ));
         description.push(clip(
             f.description.get(idx).map(String::as_str).unwrap_or(""),
             MAX_DESC_CHARS,
@@ -290,7 +326,12 @@ pub async fn post_creat_slider(
     let pg = match i.pool.get().await {
         Ok(pg) => pg,
         Err(e) => {
-            return fail(&templates, "creat_photo", StatusCode::INTERNAL_SERVER_ERROR, &e.to_string())
+            return fail(
+                &templates,
+                "creat_photo",
+                StatusCode::INTERNAL_SERVER_ERROR,
+                &e.to_string(),
+            );
         }
     };
     if let Err(e) = pg
@@ -301,7 +342,12 @@ pub async fn post_creat_slider(
         )
         .await
     {
-        return fail(&templates, "creat_photo", StatusCode::INTERNAL_SERVER_ERROR, &e.to_string());
+        return fail(
+            &templates,
+            "creat_photo",
+            StatusCode::INTERNAL_SERVER_ERROR,
+            &e.to_string(),
+        );
     }
 
     Redirect::to(&format!("/products/detail/{}", f.to_product)).into_response()
@@ -318,7 +364,9 @@ pub async fn post_collections_zip(
     let t = match i.ctx(headers).await {
         Ok(Some(t)) => t,
         Ok(None) | Err(None) => return no_auth(&templates, "photo"),
-        Err(Some(err)) => return fail(&templates, "photo", StatusCode::INTERNAL_SERVER_ERROR, &err),
+        Err(Some(err)) => {
+            return fail(&templates, "photo", StatusCode::INTERNAL_SERVER_ERROR, &err);
+        }
     };
 
     // ── разбор multipart: файл + необязательное поле to_product ──
@@ -341,10 +389,17 @@ pub async fn post_collections_zip(
             match field.bytes().await {
                 Ok(b) if b.is_empty() => {} // пустой input type=file
                 Ok(b) if b.len() > MAX_ZIP_BYTES => {
-                    return fail(&templates, "photo", StatusCode::PAYLOAD_TOO_LARGE, "архив слишком большой")
+                    return fail(
+                        &templates,
+                        "photo",
+                        StatusCode::PAYLOAD_TOO_LARGE,
+                        "архив слишком большой",
+                    );
                 }
                 Ok(b) => zip_data = Some(b.to_vec()),
-                Err(e) => return fail(&templates, "photo", StatusCode::BAD_REQUEST, &e.to_string()),
+                Err(e) => {
+                    return fail(&templates, "photo", StatusCode::BAD_REQUEST, &e.to_string());
+                }
             }
         } else if name.as_deref() == Some("to_product") {
             to_product = field
@@ -356,16 +411,42 @@ pub async fn post_collections_zip(
     }
 
     let Some(data) = zip_data else {
-        return fail(&templates, "photo", StatusCode::BAD_REQUEST, "файл не выбран");
+        return fail(
+            &templates,
+            "photo",
+            StatusCode::BAD_REQUEST,
+            "файл не выбран",
+        );
     };
 
     let to_product = match to_product {
         Some(p) => match owns_product(&i, t.id, p).await {
             Ok(true) => p,
-            Ok(false) => return fail(&templates, "photo_zip", StatusCode::FORBIDDEN, "продукт не найден"),
-            Err(e) => return fail(&templates, "photo_zip", StatusCode::INTERNAL_SERVER_ERROR, &e),
+            Ok(false) => {
+                return fail(
+                    &templates,
+                    "photo_zip",
+                    StatusCode::FORBIDDEN,
+                    "продукт не найден",
+                );
+            }
+            Err(e) => {
+                return fail(
+                    &templates,
+                    "photo_zip",
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    &e,
+                );
+            }
         },
-        None => return fail(&templates, "photo_zip", StatusCode::BAD_REQUEST, "выберите продукт"),
+        None => {
+            return fail(
+                &templates,
+                "photo_zip",
+                StatusCode::BAD_REQUEST,
+                "выберите продукт",
+            );
+        }
     };
 
     // ── распаковка в blocking-пуле ──
@@ -374,7 +455,12 @@ pub async fn post_collections_zip(
         Ok(Ok(urls)) => urls,
         Ok(Err(msg)) => return fail(&templates, "photo", StatusCode::BAD_REQUEST, &msg),
         Err(e) => {
-            return fail(&templates, "photo", StatusCode::INTERNAL_SERVER_ERROR, &e.to_string())
+            return fail(
+                &templates,
+                "photo",
+                StatusCode::INTERNAL_SERVER_ERROR,
+                &e.to_string(),
+            );
         }
     };
 
@@ -398,11 +484,25 @@ pub async fn get_photo_zip(
     let t = match i.ctx(headers).await {
         Ok(Some(t)) => t,
         Ok(None) | Err(None) => return Redirect::to("/account/login").into_response(),
-        Err(Some(err)) => return fail(&templates, "photo_zip", StatusCode::INTERNAL_SERVER_ERROR, &err),
+        Err(Some(err)) => {
+            return fail(
+                &templates,
+                "photo_zip",
+                StatusCode::INTERNAL_SERVER_ERROR,
+                &err,
+            );
+        }
     };
     let products = match user_products(i.pool.clone(), t.id).await {
         Ok(p) => p,
-        Err(e) => return fail(&templates, "photo_zip", StatusCode::INTERNAL_SERVER_ERROR, &e.unwrap_or_default()),
+        Err(e) => {
+            return fail(
+                &templates,
+                "photo_zip",
+                StatusCode::INTERNAL_SERVER_ERROR,
+                &e.unwrap_or_default(),
+            );
+        }
     };
     let mut context = Context::new();
     context.insert("t", &t);
@@ -425,7 +525,7 @@ pub async fn get_photo(
         Err(Some(err)) => {
             return add_msg(err, "danger".to_string(), "/account/login".to_string())
                 .await
-                .into_response()
+                .into_response();
         }
     };
 
@@ -443,7 +543,9 @@ pub async fn post_photo_user(
     let t = match i.ctx(headers).await {
         Ok(Some(t)) => t,
         Ok(None) | Err(None) => return no_auth(&templates, "photo"),
-        Err(Some(err)) => return fail(&templates, "photo", StatusCode::INTERNAL_SERVER_ERROR, &err),
+        Err(Some(err)) => {
+            return fail(&templates, "photo", StatusCode::INTERNAL_SERVER_ERROR, &err);
+        }
     };
 
     // ── берём первый подходящий файл ──
@@ -463,7 +565,12 @@ pub async fn post_photo_user(
         match field.bytes().await {
             Ok(b) if b.is_empty() => {}
             Ok(b) if b.len() > MAX_AVATAR_BYTES => {
-                return fail(&templates, "photo", StatusCode::PAYLOAD_TOO_LARGE, "файл слишком большой")
+                return fail(
+                    &templates,
+                    "photo",
+                    StatusCode::PAYLOAD_TOO_LARGE,
+                    "файл слишком большой",
+                );
             }
             Ok(b) => picked = Some((b.to_vec(), ext)),
             Err(e) => return fail(&templates, "photo", StatusCode::BAD_REQUEST, &e.to_string()),
@@ -481,18 +588,33 @@ pub async fn post_photo_user(
     // ── сначала пишем новый файл, старый удаляем только после успешного UPDATE ──
     let dir = format!("./static/assets/photo/user/{}", t.id);
     if let Err(e) = tokio::fs::create_dir_all(&dir).await {
-        return fail(&templates, "photo", StatusCode::INTERNAL_SERVER_ERROR, &e.to_string());
+        return fail(
+            &templates,
+            "photo",
+            StatusCode::INTERNAL_SERVER_ERROR,
+            &e.to_string(),
+        );
     }
     let file_name = format!("{}.{}", Utc::now().format("%d%m%Y%H%M%S%3f"), ext);
     if let Err(e) = tokio::fs::write(format!("{}/{}", dir, file_name), &data).await {
-        return fail(&templates, "photo", StatusCode::INTERNAL_SERVER_ERROR, &e.to_string());
+        return fail(
+            &templates,
+            "photo",
+            StatusCode::INTERNAL_SERVER_ERROR,
+            &e.to_string(),
+        );
     }
 
     let save_path = format!("/assets/photo/user/{}/{}", t.id, file_name);
     let pg = match i.pool.get().await {
         Ok(pg) => pg,
         Err(e) => {
-            return fail(&templates, "photo", StatusCode::INTERNAL_SERVER_ERROR, &e.to_string())
+            return fail(
+                &templates,
+                "photo",
+                StatusCode::INTERNAL_SERVER_ERROR,
+                &e.to_string(),
+            );
         }
     };
     if let Err(e) = pg
@@ -503,7 +625,12 @@ pub async fn post_photo_user(
         .await
     {
         let _ = tokio::fs::remove_file(format!("{}/{}", dir, file_name)).await;
-        return fail(&templates, "photo", StatusCode::INTERNAL_SERVER_ERROR, &e.to_string());
+        return fail(
+            &templates,
+            "photo",
+            StatusCode::INTERNAL_SERVER_ERROR,
+            &e.to_string(),
+        );
     }
 
     // Удаляем прежние файлы пользователя, кроме только что сохранённого.

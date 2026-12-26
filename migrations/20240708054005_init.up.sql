@@ -15,11 +15,11 @@ CREATE TABLE users (
 );
 
 INSERT INTO users (email, username, password, status, created_at)
-VALUES ('admin@gmail.com', 'admin', '$argon2id$v=19$m=19456,t=2,p=1$LNE1Ak+sSwZi/yT2/j9iEQ$ZBr+zF6KAHTU4uEec2Etxcq+', ARRAY['admin'], NOW());
+VALUES ('admin@gmail.com', 'admin', '$argon2id$v=19$m=19456,t=2,p=1$U2s4afnopEIJaNzB4lbGiQ$IK9IAEGxULryFnlXU0p+B4dyTZKGJ8SHeWzu6LxYyWA', ARRAY['admin'], NOW());
 INSERT INTO users (email, username, password, status, created_at)
-VALUES ('two@example.com', 'two', '$argon2id$v=19$m=19456,t=2,p=1$LNE1Ak+sSwZi/yT2/j9iEQ$ZBr+zF6KAHTU4uEec2Etxcq+', ARRAY['simply'], NOW());
+VALUES ('two@example.com', 'two', '$argon2id$v=19$m=19456,t=2,p=1$U2s4afnopEIJaNzB4lbGiQ$IK9IAEGxULryFnlXU0p+B4dyTZKGJ8SHeWzu6LxYyWA', ARRAY['simply'], NOW());
 INSERT INTO users (email, username, password, status, created_at)
-VALUES ('three@example.com', 'three', '$argon2id$v=19$m=19456,t=2,p=1$LNE1Ak+sSwZi/yT2/j9iEQ$ZBr+zF6KAHTU4uEec2Etxcq+', ARRAY['simply'], NOW());
+VALUES ('three@example.com', 'three', '$argon2id$v=19$m=19456,t=2,p=1$U2s4afnopEIJaNzB4lbGiQ$IK9IAEGxULryFnlXU0p+B4dyTZKGJ8SHeWzu6LxYyWA', ARRAY['simply'], NOW());
 
 CREATE TABLE article (
     id          SERIAL       PRIMARY KEY,

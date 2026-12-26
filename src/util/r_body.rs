@@ -67,4 +67,3 @@ where
         _ => Err(serde::de::Error::unknown_variant(s, &["on", "off"])),
     }
 }
-

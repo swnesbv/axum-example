@@ -1,14 +1,17 @@
-use std::sync::Arc;
 use axum::{
-    extract::ws::{Message, WebSocket, WebSocketUpgrade},
+    Extension,
     extract::State,
+    extract::ws::{Message, WebSocket, WebSocketUpgrade},
     http::{HeaderMap, StatusCode},
     response::{Html, IntoResponse, Redirect, Response},
-    Extension,
 };
 use futures::{SinkExt, StreamExt};
-use tokio::{sync::{broadcast, mpsc}, task::JoinHandle};
+use std::sync::Arc;
 use tera::Context;
+use tokio::{
+    sync::{broadcast, mpsc},
+    task::JoinHandle,
+};
 
 use crate::{
     chats::models::{Msg, UserChat},
@@ -17,17 +20,27 @@ use crate::{
     common::Templates,
 };
 
-struct UserHold { state: Arc<UserChat>, name: String }
+struct UserHold {
+    state: Arc<UserChat>,
+    name: String,
+}
 impl Drop for UserHold {
-    fn drop(&mut self) { self.state.user_set.remove(&self.name); }
+    fn drop(&mut self) {
+        self.state.user_set.remove(&self.name);
+    }
 }
 struct AbortOnDrop(JoinHandle<()>);
 impl Drop for AbortOnDrop {
-    fn drop(&mut self) { self.0.abort(); }
+    fn drop(&mut self) {
+        self.0.abort();
+    }
 }
 
 fn text_msg(id: impl ToString, txt: impl Into<String>) -> Message {
-    let msg = Msg { id: id.to_string(), txt: txt.into() };
+    let msg = Msg {
+        id: id.to_string(),
+        txt: txt.into(),
+    };
     Message::Text(serde_json::to_string(&msg).unwrap_or_default().into())
 }
 
@@ -36,7 +49,10 @@ async fn ws_handler(stream: WebSocket, state: Arc<UserChat>, headers: HeaderMap)
 
     let i = match state.ctx(headers).await {
         Ok(Some(u)) if u.id > 0 && !u.username.trim().is_empty() => u,
-        _ => { let _ = sender.send(text_msg("", "unauthorized")).await; return; }
+        _ => {
+            let _ = sender.send(text_msg("", "unauthorized")).await;
+            return;
+        }
     };
 
     let username = i.username.trim().to_string();
@@ -44,26 +60,44 @@ async fn ws_handler(stream: WebSocket, state: Arc<UserChat>, headers: HeaderMap)
         let _ = sender.send(text_msg(i.id, "Username already taken.")).await;
         return;
     }
-    let _hold = UserHold { state: state.clone(), name: username.clone() };
+    let _hold = UserHold {
+        state: state.clone(),
+        name: username.clone(),
+    };
 
     // рукопожатие: первый Text-кадр; служебные кадры игнорируем, а не обрываем цикл
     let mut handshake = false;
     while let Some(Ok(message)) = receiver.next().await {
-        if matches!(message, Message::Text(_)) { handshake = true; break; }
+        if matches!(message, Message::Text(_)) {
+            handshake = true;
+            break;
+        }
     }
-    if !handshake { return; }
+    if !handshake {
+        return;
+    }
 
     let mut rx = state.tx.subscribe();
     let user_id = i.id;
 
     let joined = format!("{username} joined..");
-    let _ = state.tx.send(serde_json::to_string(&Msg { id: user_id.to_string(), txt: joined.clone() }).unwrap_or_default());
+    let _ = state.tx.send(
+        serde_json::to_string(&Msg {
+            id: user_id.to_string(),
+            txt: joined.clone(),
+        })
+        .unwrap_or_default(),
+    );
     let _ = insert_joined(state.pool.clone(), user_id, Some(joined)).await;
 
     let mut send_task = AbortOnDrop(tokio::spawn(async move {
         loop {
             match rx.recv().await {
-                Ok(msg) => { if sender.send(Message::Text(msg.into())).await.is_err() { break; } }
+                Ok(msg) => {
+                    if sender.send(Message::Text(msg.into())).await.is_err() {
+                        break;
+                    }
+                }
                 Err(broadcast::error::RecvError::Lagged(_)) => continue,
                 Err(broadcast::error::RecvError::Closed) => break,
             }
@@ -83,9 +117,15 @@ async fn ws_handler(stream: WebSocket, state: Arc<UserChat>, headers: HeaderMap)
     let name = username.clone();
     let mut recv_task = AbortOnDrop(tokio::spawn(async move {
         while let Some(Ok(message)) = receiver.next().await {
-            let Message::Text(text) = message else { continue };
+            let Message::Text(text) = message else {
+                continue;
+            };
             let txt = format!("{name}: {text}");
-            let s = serde_json::to_string(&Msg { id: user_id.to_string(), txt: txt.clone() }).unwrap_or_default();
+            let s = serde_json::to_string(&Msg {
+                id: user_id.to_string(),
+                txt: txt.clone(),
+            })
+            .unwrap_or_default();
             let _ = tx.send(s);
             let _ = db_tx.send(txt);
         }
@@ -102,11 +142,21 @@ async fn ws_handler(stream: WebSocket, state: Arc<UserChat>, headers: HeaderMap)
     drop(db_task); // дождётся хвост очереди и завершится (db_tx уже dropped)
 
     let left = format!("{username} left.");
-    let _ = state.tx.send(serde_json::to_string(&Msg { id: user_id.to_string(), txt: left.clone() }).unwrap_or_default());
+    let _ = state.tx.send(
+        serde_json::to_string(&Msg {
+            id: user_id.to_string(),
+            txt: left.clone(),
+        })
+        .unwrap_or_default(),
+    );
     let _ = insert_came_out(state.pool.clone(), user_id, Some(left)).await;
 }
 
-pub async fn us_router(ws: WebSocketUpgrade, headers: HeaderMap, State(state): State<Arc<UserChat>>) -> Response {
+pub async fn us_router(
+    ws: WebSocketUpgrade,
+    headers: HeaderMap,
+    State(state): State<Arc<UserChat>>,
+) -> Response {
     match state.ctx(headers.clone()).await {
         Ok(Some(u)) if u.id > 0 && !u.username.trim().is_empty() => {}
         _ => return StatusCode::UNAUTHORIZED.into_response(),

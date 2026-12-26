@@ -3,30 +3,30 @@ pub mod pgnation;
 
 pub mod distribution {
     pub mod partials;
-    pub mod routes_assets;
-    pub mod routes_photo;
-    pub mod routes_index;
-    pub mod routes_booking;
     pub mod routes_account;
-    pub mod routes_provision;
+    pub mod routes_assets;
+    pub mod routes_booking;
+    pub mod routes_comments;
+    pub mod routes_index;
+    pub mod routes_photo;
     pub mod routes_products;
+    pub mod routes_provision;
     pub mod routes_purchases;
     pub mod routes_room_chats;
-    pub mod routes_user_chats;
-    pub mod routes_subscriptions;
-    pub mod routes_comments;
     pub mod routes_schedule;
+    pub mod routes_subscriptions;
+    pub mod routes_user_chats;
 }
 pub mod util {
     pub mod date_config;
     pub mod r_body;
 }
 pub mod auth {
+    pub mod check;
     pub mod handlers;
     pub mod models;
     pub mod repository;
     pub mod views;
-    pub mod check;
 }
 pub mod profile {
     pub mod accreditation;
@@ -51,18 +51,18 @@ pub mod chats {
 }
 pub mod provision {
     pub mod creat;
-    pub mod handlers;
-    pub mod models;
     pub mod dates;
+    pub mod handlers;
     pub mod hours;
+    pub mod models;
     pub mod repository;
 }
 pub mod booking {
     pub mod creat;
-    pub mod handlers;
-    pub mod models;
     pub mod dates;
+    pub mod handlers;
     pub mod hours;
+    pub mod models;
     pub mod repository;
 }
 pub mod photo {
@@ -79,15 +79,15 @@ pub mod import_export {
     pub mod views;
 }
 pub mod comments {
+    pub mod cmtjson;
     pub mod creat;
+    pub mod creat_cmtjson;
+    pub mod creat_dict;
+    pub mod dict;
     pub mod handlers;
     pub mod models;
     pub mod repository;
     pub mod views;
-    pub mod creat_cmtjson;
-    pub mod cmtjson;
-    pub mod dict;
-    pub mod creat_dict;
 }
 pub mod products {
     pub mod creat;
@@ -97,9 +97,9 @@ pub mod products {
     pub mod views;
 }
 pub mod purchases {
-    pub mod order;
     pub mod handlers;
     pub mod models;
+    pub mod order;
     // pub mod repository;
     pub mod views;
 }

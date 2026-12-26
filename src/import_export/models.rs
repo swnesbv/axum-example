@@ -1,10 +1,9 @@
-use std::fmt;
+use chrono::serde::ts_seconds_option;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use chrono::serde::ts_seconds_option;
+use std::fmt;
 
 use crate::util::date_config::date_format;
-
 
 pub struct SliceDisplay<'a, T: 'a>(pub &'a [T]);
 impl<'a, T: fmt::Display + 'a> fmt::Display for SliceDisplay<'a, T> {
@@ -22,26 +21,25 @@ impl<'a, T: fmt::Display + 'a> fmt::Display for SliceDisplay<'a, T> {
     }
 }
 
-
 #[derive(Debug, Deserialize, Serialize, Default)]
 pub struct CsvUser {
-	pub id:       	i32,
-	pub email: 	  	String,
-	pub username: 	String,
-	pub password: 	String,
-	pub img: 	  	Option<String>,
-	pub status:   	Vec<String>,
-	#[serde(with = "date_format")]
-	pub created_at: DateTime<Utc>,
-	#[serde(with = "ts_seconds_option")]
-	pub updated_at: Option<DateTime<Utc>>,
+    pub id: i32,
+    pub email: String,
+    pub username: String,
+    pub password: String,
+    pub img: Option<String>,
+    pub status: Vec<String>,
+    #[serde(with = "date_format")]
+    pub created_at: DateTime<Utc>,
+    #[serde(with = "ts_seconds_option")]
+    pub updated_at: Option<DateTime<Utc>>,
 }
 
 #[derive(Debug, Deserialize)]
 pub struct ExCsvUser {
-	pub email:    String,
-	pub username: String,
-	pub password: String,
-	pub img: 	  Option<String>,
-	pub status:   String,
+    pub email: String,
+    pub username: String,
+    pub password: String,
+    pub img: Option<String>,
+    pub status: String,
 }

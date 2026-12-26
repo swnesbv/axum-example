@@ -1,28 +1,81 @@
-use std::sync::Arc;
-use axum::{extract::State, response::{Html, IntoResponse, Redirect, Response}, http::header::HeaderMap, Extension};
+use axum::{
+    Extension,
+    extract::State,
+    http::header::HeaderMap,
+    response::{Html, IntoResponse, Redirect, Response},
+};
 use chrono::NaiveDateTime;
+use std::sync::Arc;
 use tera::{Context, Tera};
 
-use crate::{common::Templates, auth::models::AuthRedis, schedule::models::FormSch};
+use crate::{auth::models::AuthRedis, common::Templates, schedule::models::FormSch};
 
-fn render(t: &Tera, name: &str, ctx: &Context) -> Html<String> { Html(t.render(name, ctx).unwrap_or_else(|e| format!("template error: {e}"))) }
-fn err_page(t: &Tera, name: &str, msg: &str) -> Html<String> { let mut c = Context::new(); c.insert("err", msg); render(t, name, &c) }
-fn parse(s: &str) -> Option<NaiveDateTime> { NaiveDateTime::parse_from_str(s, "%Y-%m-%dT%H:%M").ok() }
-
-pub async fn get_creat(headers: HeaderMap, State(i): State<Arc<AuthRedis>>, Extension(templates): Extension<Templates>) -> Response {
-    let t = match i.ctx(headers).await { Ok(Some(t)) => t, _ => return Redirect::to("/account/login").into_response() };
-    let mut c = Context::new(); c.insert("t", &t); render(&templates, "creat_schedule", &c).into_response()
+fn render(t: &Tera, name: &str, ctx: &Context) -> Html<String> {
+    Html(
+        t.render(name, ctx)
+            .unwrap_or_else(|e| format!("template error: {e}")),
+    )
+}
+fn err_page(t: &Tera, name: &str, msg: &str) -> Html<String> {
+    let mut c = Context::new();
+    c.insert("err", msg);
+    render(t, name, &c)
+}
+fn parse(s: &str) -> Option<NaiveDateTime> {
+    NaiveDateTime::parse_from_str(s, "%Y-%m-%dT%H:%M").ok()
 }
 
-pub async fn post_creat(headers: HeaderMap, State(i): State<Arc<AuthRedis>>, Extension(templates): Extension<Templates>, axum_extra::extract::Form(f): axum_extra::extract::Form<FormSch>) -> Response {
-    let t = match i.ctx(headers).await { Ok(Some(t)) => t, _ => return Redirect::to("/account/login").into_response() };
-    let fail = |msg: &str| err_page(&templates, "creat_schedule", msg).into_response();
-    let start = match f.st_hour.as_deref() { Some(s) if !s.is_empty() => match parse(s) { Some(d) => Some(d), None => return fail("bad start") }, _ => None };
-    let end   = match f.en_hour.as_deref()   { Some(s) if !s.is_empty() => match parse(s) { Some(d) => Some(d), None => return fail("bad end") },   _ => None };
-    if matches!((start, end), (Some(s), Some(e)) if s > e) { return fail("start must be <= end"); }
+pub async fn get_creat(
+    headers: HeaderMap,
+    State(i): State<Arc<AuthRedis>>,
+    Extension(templates): Extension<Templates>,
+) -> Response {
+    let t = match i.ctx(headers).await {
+        Ok(Some(t)) => t,
+        _ => return Redirect::to("/account/login").into_response(),
+    };
+    let mut c = Context::new();
+    c.insert("t", &t);
+    render(&templates, "creat_schedule", &c).into_response()
+}
 
-    let hours: Option<Vec<NaiveDateTime>> = f.list
-        .map(|list| list.iter().filter(|s| !s.trim().is_empty()).filter_map(|s| parse(s)).collect::<Vec<_>>())
+pub async fn post_creat(
+    headers: HeaderMap,
+    State(i): State<Arc<AuthRedis>>,
+    Extension(templates): Extension<Templates>,
+    axum_extra::extract::Form(f): axum_extra::extract::Form<FormSch>,
+) -> Response {
+    let t = match i.ctx(headers).await {
+        Ok(Some(t)) => t,
+        _ => return Redirect::to("/account/login").into_response(),
+    };
+    let fail = |msg: &str| err_page(&templates, "creat_schedule", msg).into_response();
+    let start = match f.st_hour.as_deref() {
+        Some(s) if !s.is_empty() => match parse(s) {
+            Some(d) => Some(d),
+            None => return fail("bad start"),
+        },
+        _ => None,
+    };
+    let end = match f.en_hour.as_deref() {
+        Some(s) if !s.is_empty() => match parse(s) {
+            Some(d) => Some(d),
+            None => return fail("bad end"),
+        },
+        _ => None,
+    };
+    if matches!((start, end), (Some(s), Some(e)) if s > e) {
+        return fail("start must be <= end");
+    }
+
+    let hours: Option<Vec<NaiveDateTime>> = f
+        .list
+        .map(|list| {
+            list.iter()
+                .filter(|s| !s.trim().is_empty())
+                .filter_map(|s| parse(s))
+                .collect::<Vec<_>>()
+        })
         .filter(|v| !v.is_empty());
 
     // FIX (A6): места приходят строками; пустые inputs пропускаем,
@@ -43,7 +96,10 @@ pub async fn post_creat(headers: HeaderMap, State(i): State<Arc<AuthRedis>>, Ext
         return fail("places must be within 1..=10");
     }
 
-    let pg = match i.pool.get().await { Ok(c) => c, Err(e) => return fail(&e.to_string()) };
+    let pg = match i.pool.get().await {
+        Ok(c) => c,
+        Err(e) => return fail(&e.to_string()),
+    };
     if let Err(e) = pg.execute(
         "INSERT INTO schedule (user_id, title, description, st_hour, en_hour, hours, places, created_at) VALUES ($1,$2,$3,$4,$5,$6,$7,now())",
         &[&t.id, &f.title, &f.description, &start, &end, &hours, &places],

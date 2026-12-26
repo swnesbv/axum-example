@@ -1,15 +1,33 @@
-use crate::{common::PgPool, provision::models::{UpPrD, BkgPrD}};
+use crate::{
+    common::PgPool,
+    provision::models::{BkgPrD, UpPrD},
+};
 
 // FIX: добавлен user_id — защита от редактирования чужого (IDOR)
-pub async fn one_update_prd(pool: PgPool, number: i32, user_id: i32) -> Result<UpPrD, Option<String>> {
+pub async fn one_update_prd(
+    pool: PgPool,
+    number: i32,
+    user_id: i32,
+) -> Result<UpPrD, Option<String>> {
     let pg = pool.get().await.map_err(|e| Some(e.to_string()))?;
     let i = pg.query_one(
         "SELECT title, description, st_date, en_date, completed FROM provision_d WHERE id=$1 AND user_id=$2",
         &[&number, &user_id],
     ).await.map_err(|e| Some(e.to_string()))?;
-    Ok(UpPrD { title: i.get("title"), description: i.get("description"), st_date: i.get("st_date"), en_date: i.get("en_date"), completed: i.get("completed") })
+    Ok(UpPrD {
+        title: i.get("title"),
+        description: i.get("description"),
+        st_date: i.get("st_date"),
+        en_date: i.get("en_date"),
+        completed: i.get("completed"),
+    })
 }
-pub async fn post_update_prd(pool: PgPool, p: UpPrD, number: i32, user_id: i32) -> Result<u64, Option<String>> {
+pub async fn post_update_prd(
+    pool: PgPool,
+    p: UpPrD,
+    number: i32,
+    user_id: i32,
+) -> Result<u64, Option<String>> {
     let pg = pool.get().await.map_err(|e| Some(e.to_string()))?;
     pg.execute(
         "UPDATE provision_d SET title=$2, description=$3, st_date=$4, en_date=$5, completed=$6, updated_at=now() WHERE id=$1 AND user_id=$7",
@@ -18,7 +36,12 @@ pub async fn post_update_prd(pool: PgPool, p: UpPrD, number: i32, user_id: i32) 
 }
 pub async fn del_prd(pool: PgPool, id: i32, user_id: i32) -> Result<u64, Option<String>> {
     let pg = pool.get().await.map_err(|e| Some(e.to_string()))?;
-    pg.execute("DELETE FROM provision_d WHERE id=$1 AND user_id=$2", &[&id, &user_id]).await.map_err(|e| Some(e.to_string()))
+    pg.execute(
+        "DELETE FROM provision_d WHERE id=$1 AND user_id=$2",
+        &[&id, &user_id],
+    )
+    .await
+    .map_err(|e| Some(e.to_string()))
 }
 pub async fn creat_bkg_days(pool: PgPool, b: BkgPrD) -> Result<u64, Option<String>> {
     let pg = pool.get().await.map_err(|e| Some(e.to_string()))?;

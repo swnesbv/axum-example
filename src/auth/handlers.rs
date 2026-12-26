@@ -3,17 +3,17 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use axum::{
+    Extension,
     body::Body,
     extract::{Form, State},
     http::header::HeaderMap,
     http::{Response, StatusCode},
     response::{Html, IntoResponse},
-    Extension,
 };
 use rand::distr::{Alphanumeric, SampleString};
 use redis::AsyncCommands;
 
-use argon2::{password_hash::PasswordVerifier, Argon2};
+use argon2::{Argon2, password_hash::PasswordVerifier};
 use jwt_simple::prelude::*;
 use tera::{Context, Tera};
 
@@ -96,7 +96,9 @@ fn write_key_file(path: &Path, der: &[u8]) -> std::io::Result<()> {
 }
 
 fn cookie(name: &str, value: &str) -> String {
-    let secure = dotenvy::var("COOKIE_SECURE").map(|v| v == "1").unwrap_or(false);
+    let secure = dotenvy::var("COOKIE_SECURE")
+        .map(|v| v == "1")
+        .unwrap_or(false);
     format!(
         "{name}={value}; Path=/; HttpOnly; SameSite=Lax; Max-Age={SESSION_TTL_SECS}{}",
         if secure { "; Secure" } else { "" }

@@ -1,26 +1,31 @@
-use std::sync::Arc;
 use axum::{
-    extract::{Path, Form, State},
-    response::{Html, IntoResponse, Redirect, Response},
-    http::header::HeaderMap,
     Extension,
+    extract::{Form, Path, State},
+    http::header::HeaderMap,
+    response::{Html, IntoResponse, Redirect, Response},
 };
+use std::sync::Arc;
 use tera::{Context, Tera};
 
 use crate::{
-    common::Templates,
     auth::models::{AuToken, AuthRedis},
     comments::models::FormUpdateCmt,
+    comments::repository::{cmt_del, replace_cms},
     comments::views::id_cmt,
-    comments::repository::{replace_cms, cmt_del},
+    common::Templates,
     photo::repository::add_msg,
 };
 
 fn render(t: &Tera, name: &str, ctx: &Context) -> Html<String> {
-    Html(t.render(name, ctx).unwrap_or_else(|e| format!("template error: {e}")))
+    Html(
+        t.render(name, ctx)
+            .unwrap_or_else(|e| format!("template error: {e}")),
+    )
 }
 fn err_page(t: &Tera, name: &str, msg: &str) -> Html<String> {
-    let mut c = Context::new(); c.insert("err", msg); render(t, name, &c)
+    let mut c = Context::new();
+    c.insert("err", msg);
+    render(t, name, &c)
 }
 /// Редактировать/удалять может автор комментария или admin.
 fn can_edit(t: &AuToken, name: &str) -> bool {
@@ -43,10 +48,13 @@ pub async fn get_update_cmt(
     }
     let cmt = match id_cmt(i.pool.clone(), &name, &cid, "users").await {
         Ok(c) => c,
-        Err(e) => return err_page(&templates, "update_cmt", &e.unwrap_or_default()).into_response(),
+        Err(e) => {
+            return err_page(&templates, "update_cmt", &e.unwrap_or_default()).into_response();
+        }
     };
     let mut ctx = Context::new();
-    ctx.insert("t", &t); ctx.insert("i", &cmt);
+    ctx.insert("t", &t);
+    ctx.insert("i", &cmt);
     render(&templates, "update_cmt", &ctx).into_response()
 }
 
@@ -60,7 +68,8 @@ pub async fn get_cmt_del(
         Ok(None) | Err(None) => return Redirect::to("/account/login").into_response(),
         Err(Some(e)) => return err_page(&templates, "cmt_del", &e).into_response(),
     };
-    let mut ctx = Context::new(); ctx.insert("t", &t);
+    let mut ctx = Context::new();
+    ctx.insert("t", &t);
     render(&templates, "cmt_del", &ctx).into_response()
 }
 
@@ -74,10 +83,20 @@ pub async fn post_cmt_del(
         _ => return Redirect::to("/account/login").into_response(),
     };
     if !can_edit(&t, &name) {
-        return add_msg("forbidden".into(), "danger".into(), format!("/account/user/{name}")).await;
+        return add_msg(
+            "forbidden".into(),
+            "danger".into(),
+            format!("/account/user/{name}"),
+        )
+        .await;
     }
     if let Err(e) = cmt_del(i.pool.clone(), &name, &cid, "users").await {
-        return add_msg(e.unwrap_or_else(|| "db error".into()), "danger".into(), "/account/login".into()).await;
+        return add_msg(
+            e.unwrap_or_else(|| "db error".into()),
+            "danger".into(),
+            "/account/login".into(),
+        )
+        .await;
     }
     Redirect::to(&format!("/account/user/{name}")).into_response()
 }
@@ -93,10 +112,20 @@ pub async fn post_update_cmt(
         _ => return Redirect::to("/account/login").into_response(),
     };
     if !can_edit(&t, &name) {
-        return add_msg("forbidden".into(), "danger".into(), format!("/account/user/{name}")).await;
+        return add_msg(
+            "forbidden".into(),
+            "danger".into(),
+            format!("/account/user/{name}"),
+        )
+        .await;
     }
     if let Err(e) = replace_cms(i.pool.clone(), &name, &cid, f, "users").await {
-        return add_msg(e.unwrap_or_else(|| "db error".into()), "danger".into(), "/account/login".into()).await;
+        return add_msg(
+            e.unwrap_or_else(|| "db error".into()),
+            "danger".into(),
+            "/account/login".into(),
+        )
+        .await;
     }
     Redirect::to(&format!("/account/user/{name}")).into_response()
 }

@@ -1,15 +1,18 @@
-use std::sync::Arc;
-use axum::{routing::get, Router};
 use crate::{
     chats,
-    chats::handler_rm::{rm_router, chat_room},
-    chats::models::{RoomChat},
+    chats::handler_rm::{chat_room, rm_router},
+    chats::models::RoomChat,
 };
+use axum::{Router, routing::get};
+use std::sync::Arc;
 
 pub fn templates() -> Vec<(&'static str, &'static str)> {
     vec![
         ("room", include_str!("../../tps/chats/room.html")),
-        ("dialogue_owner", include_str!("../../tps/chats/dialogue_owner.html"))
+        (
+            "dialogue_owner",
+            include_str!("../../tps/chats/dialogue_owner.html"),
+        ),
     ]
 }
 pub fn rt(state: Arc<RoomChat>) -> Router {
@@ -23,9 +26,12 @@ pub fn rt(state: Arc<RoomChat>) -> Router {
                 .route(
                     "/dialogue-owner",
                     get(chats::handlers::get_dialogue_owner)
-                    .post(chats::handlers::post_del_dialogue)
+                        .post(chats::handlers::post_del_dialogue),
                 )
-                .route("/del-dialogue/{p_int}", get(chats::handlers::get_del_dialogue))
+                .route(
+                    "/del-dialogue/{p_int}",
+                    get(chats::handlers::get_del_dialogue),
+                ),
         )
         .with_state(state)
 }

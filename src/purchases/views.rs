@@ -1,48 +1,56 @@
-use crate::{
-    common::{PgPool},
-    purchases::models::{Purchases}
-};
+use crate::{common::PgPool, purchases::models::Purchases};
 
 pub async fn all_purchases(pool: PgPool, id: i32) -> Result<Vec<Purchases>, Option<String>> {
     let pg = pool.get().await.map_err(|e| Some(e.to_string()))?;
     // FIX: список заказов ПОЛЬЗОВАТЕЛЯ, а не строка по id заказа
-    let rows = pg.query("SELECT * FROM purchases WHERE user_id=$1 ORDER BY id", &[&id])
-        .await.map_err(|e| Some(e.to_string()))?;
-    Ok(rows.iter().map(|i| Purchases {
-        id: i.get(0), user_id: i.get(1), product_id: i.get(2), categories: i.get(3),
-        amount: i.get(4), price: i.get(5), completed: i.get(6), created_at: i.get(7), updated_at: i.get(8),
-    }).collect())
+    let rows = pg
+        .query(
+            "SELECT * FROM purchases WHERE user_id=$1 ORDER BY id",
+            &[&id],
+        )
+        .await
+        .map_err(|e| Some(e.to_string()))?;
+    Ok(rows
+        .iter()
+        .map(|i| Purchases {
+            id: i.get(0),
+            user_id: i.get(1),
+            product_id: i.get(2),
+            categories: i.get(3),
+            amount: i.get(4),
+            price: i.get(5),
+            completed: i.get(6),
+            created_at: i.get(7),
+            updated_at: i.get(8),
+        })
+        .collect())
 }
 
-pub async fn id_purchases(
-    pool: PgPool, id: i32
-) -> Result<Purchases, Option<String>> {
-
-    let pg = match pool.get().await{
+pub async fn id_purchases(pool: PgPool, id: i32) -> Result<Purchases, Option<String>> {
+    let pg = match pool.get().await {
         Ok(expr) => expr,
-        Err(err) => return Err(Some(err.to_string()))
+        Err(err) => return Err(Some(err.to_string())),
     };
-    let result =  pg.query_one(
-        "SELECT * FROM purchases WHERE id=$1", &[&id]
-    ).await;
+    let result = pg
+        .query_one("SELECT * FROM purchases WHERE id=$1", &[&id])
+        .await;
     let i = match result {
         Ok(expr) => expr,
-        Err(err) => return Err(Some(err.to_string()))
+        Err(err) => return Err(Some(err.to_string())),
     };
     let r: Purchases = Purchases {
-        id:         i.get(0),
-        user_id:    i.get(1),
+        id: i.get(0),
+        user_id: i.get(1),
         product_id: i.get(2),
         categories: i.get(3),
-        amount:     i.get(4),
-        price:      i.get(5),
-        completed:  i.get(6),
+        amount: i.get(4),
+        price: i.get(5),
+        completed: i.get(6),
         created_at: i.get(7),
-        updated_at: i.get(8)
+        updated_at: i.get(8),
     };
     Ok(r)
 }
-
 
 // pub async fn form_on_off(
 //     form: FormSelect,
@@ -65,7 +73,6 @@ pub async fn id_purchases(
 //     }
 //     e
 // }
-
 
 // pub async fn i_categories(
 //     pool: PgPool, a: Option<&str>, b: Option<&str>, c: Option<&str>, d: Option<&str>

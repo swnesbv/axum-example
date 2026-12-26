@@ -1,18 +1,18 @@
 use std::sync::Arc;
 
 use axum::{
+    Extension,
     extract::ws::{Message, WebSocket, WebSocketUpgrade},
     extract::{Path, State},
     http::{HeaderMap, StatusCode},
     response::{Html, IntoResponse, Redirect, Response},
-    Extension,
 };
 use futures::{SinkExt, StreamExt};
+use tera::Context;
 use tokio::{
     sync::{broadcast::error::RecvError, mpsc},
     task::JoinHandle,
 };
-use tera::Context;
 
 use crate::{
     auth::models::AuToken,
@@ -44,11 +44,7 @@ fn reject_text(rej: &RoomReject) -> &'static str {
 }
 
 /// Логин, участник диалога и сбой Redis/БД — разные ответы.
-async fn access(
-    state: &RoomChat,
-    headers: &HeaderMap,
-    c_int: &str,
-) -> Result<AuToken, RoomReject> {
+async fn access(state: &RoomChat, headers: &HeaderMap, c_int: &str) -> Result<AuToken, RoomReject> {
     let user = match state.ctx(headers.clone()).await {
         Ok(Some(user)) if is_user(&user) => user,
         Ok(_) => return Err(RoomReject::Login),
@@ -156,7 +152,9 @@ pub async fn ws_handler(
     };
     let Some(tx) = tx else {
         let _ = sender
-            .send(Message::Text(msg_json(i.id, "Username already taken.").into()))
+            .send(Message::Text(
+                msg_json(i.id, "Username already taken.").into(),
+            ))
             .await;
         return;
     };
@@ -204,7 +202,9 @@ pub async fn ws_handler(
         // FIX (A7): не-текстовые кадры (Binary/Ping/Pong) пропускаем,
         // а не завершаем цикл — иначе клиента «выкидывало» из чата.
         while let Some(Ok(message)) = receiver.next().await {
-            let Message::Text(text) = message else { continue };
+            let Message::Text(text) = message else {
+                continue;
+            };
             let txt = format!("{name}: {text}");
             let _ = tx_recv.send(msg_json(uid, txt.clone()));
             let _ = db_tx.send(txt);
@@ -256,12 +256,8 @@ impl IntoResponse for RoomReject {
         match self {
             RoomReject::Login => Redirect::to("/account/login").into_response(),
             RoomReject::Forbidden => (StatusCode::FORBIDDEN, "forbidden").into_response(),
-            RoomReject::NotFound => {
-                (StatusCode::NOT_FOUND, "dialogue not found").into_response()
-            }
-            RoomReject::Internal(msg) => {
-                (StatusCode::INTERNAL_SERVER_ERROR, msg).into_response()
-            }
+            RoomReject::NotFound => (StatusCode::NOT_FOUND, "dialogue not found").into_response(),
+            RoomReject::Internal(msg) => (StatusCode::INTERNAL_SERVER_ERROR, msg).into_response(),
         }
     }
 }

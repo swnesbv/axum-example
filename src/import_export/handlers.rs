@@ -1,11 +1,11 @@
 use std::sync::Arc;
 
-use argon2::{password_hash::PasswordHasher, Argon2};
+use argon2::{Argon2, password_hash::PasswordHasher};
 use axum::{
-    extract::{Multipart, State},
-    http::{header, HeaderMap, StatusCode},
-    response::{Html, IntoResponse, Response},
     Extension,
+    extract::{Multipart, State},
+    http::{HeaderMap, StatusCode, header},
+    response::{Html, IntoResponse, Response},
 };
 use tera::Context;
 
@@ -52,7 +52,11 @@ async fn require_admin(
             if t.status.iter().any(|s| s.as_str() == "admin") {
                 Ok(())
             } else {
-                Err(err_page(templates, StatusCode::FORBIDDEN, "Access denied: admin only"))
+                Err(err_page(
+                    templates,
+                    StatusCode::FORBIDDEN,
+                    "Access denied: admin only",
+                ))
             }
         }
         Err(Some(err)) => Err(err_page(templates, StatusCode::UNAUTHORIZED, &err)),
@@ -92,8 +96,16 @@ fn build_csv(users: &[AllUser]) -> Result<Vec<u8>, String> {
         .has_headers(false)
         .from_writer(vec![]);
 
-    wtr.write_record(["id", "email", "username", "img", "status", "created_at", "updated_at"])
-        .map_err(|e| e.to_string())?;
+    wtr.write_record([
+        "id",
+        "email",
+        "username",
+        "img",
+        "status",
+        "created_at",
+        "updated_at",
+    ])
+    .map_err(|e| e.to_string())?;
 
     for u in users {
         wtr.write_record([
@@ -135,13 +147,20 @@ pub async fn export_users_csv(
         Ok(bytes) => (
             [
                 (header::CONTENT_TYPE, "text/csv; charset=utf-8"),
-                (header::CONTENT_DISPOSITION, "attachment; filename=\"users.csv\""),
+                (
+                    header::CONTENT_DISPOSITION,
+                    "attachment; filename=\"users.csv\"",
+                ),
             ],
             bytes,
         )
             .into_response(),
-        Err(e) => err_page(&templates, StatusCode::INTERNAL_SERVER_ERROR, &format!("CSV: {e}"))
-            .into_response(),
+        Err(e) => err_page(
+            &templates,
+            StatusCode::INTERNAL_SERVER_ERROR,
+            &format!("CSV: {e}"),
+        )
+        .into_response(),
     }
 }
 
@@ -217,24 +236,25 @@ pub async fn import_users_csv(
     }
 
     // 2. Хеширование (тяжёлая CPU-операция) — вне async-потока
-    let hashed = tokio::task::spawn_blocking(move || -> Result<Vec<(ExCsvUser, String)>, String> {
-        let argon = Argon2::default();
-        let mut out = Vec::with_capacity(users.len());
-        for u in users {
-            let h = argon
-                .hash_password(u.password.as_bytes())
-                .map_err(|e| format!("Не удалось хешировать пароль для {}: {e}", u.email))?
-                .to_string();
-            out.push((u, h));
-        }
-        Ok(out)
-    })
-    .await;
+    let hashed =
+        tokio::task::spawn_blocking(move || -> Result<Vec<(ExCsvUser, String)>, String> {
+            let argon = Argon2::default();
+            let mut out = Vec::with_capacity(users.len());
+            for u in users {
+                let h = argon
+                    .hash_password(u.password.as_bytes())
+                    .map_err(|e| format!("Не удалось хешировать пароль для {}: {e}", u.email))?
+                    .to_string();
+                out.push((u, h));
+            }
+            Ok(out)
+        })
+        .await;
 
     let rows = match hashed {
         Ok(Ok(r)) => r,
         Ok(Err(e)) => {
-            return err_page(&templates, StatusCode::INTERNAL_SERVER_ERROR, &e).into_response()
+            return err_page(&templates, StatusCode::INTERNAL_SERVER_ERROR, &e).into_response();
         }
         Err(e) => {
             return err_page(
@@ -242,7 +262,7 @@ pub async fn import_users_csv(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 &format!("Hash task: {e}"),
             )
-            .into_response()
+            .into_response();
         }
     };
 
@@ -250,15 +270,23 @@ pub async fn import_users_csv(
     let mut pg = match i.pool.get().await {
         Ok(c) => c,
         Err(e) => {
-            return err_page(&templates, StatusCode::INTERNAL_SERVER_ERROR, &e.to_string())
-                .into_response()
+            return err_page(
+                &templates,
+                StatusCode::INTERNAL_SERVER_ERROR,
+                &e.to_string(),
+            )
+            .into_response();
         }
     };
     let tx = match pg.transaction().await {
         Ok(t) => t,
         Err(e) => {
-            return err_page(&templates, StatusCode::INTERNAL_SERVER_ERROR, &e.to_string())
-                .into_response()
+            return err_page(
+                &templates,
+                StatusCode::INTERNAL_SERVER_ERROR,
+                &e.to_string(),
+            )
+            .into_response();
         }
     };
 
@@ -277,15 +305,22 @@ pub async fn import_users_csv(
             return err_page(
                 &templates,
                 StatusCode::BAD_REQUEST,
-                &format!("Строка {}: {e}. Импорт отменён, ничего не сохранено.", n + 2),
+                &format!(
+                    "Строка {}: {e}. Импорт отменён, ничего не сохранено.",
+                    n + 2
+                ),
             )
             .into_response();
         }
     }
 
     if let Err(e) = tx.commit().await {
-        return err_page(&templates, StatusCode::INTERNAL_SERVER_ERROR, &e.to_string())
-            .into_response();
+        return err_page(
+            &templates,
+            StatusCode::INTERNAL_SERVER_ERROR,
+            &e.to_string(),
+        )
+        .into_response();
     }
 
     let mut ctx = Context::new();

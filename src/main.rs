@@ -1,18 +1,15 @@
-use std::net::{Ipv4Addr, SocketAddr};
-use std::{
-    sync::{Arc},
-    time::Duration
-};
-use dashmap::{DashMap, DashSet};
-use tokio::sync::broadcast;
-use tokio::net::TcpListener;
-use tokio_postgres::NoTls;
+use axum::{Extension, Router};
 use bb8_postgres::PostgresConnectionManager;
 use bb8_redis::RedisConnectionManager;
-use axum::{Extension, Router};
+use dashmap::{DashMap, DashSet};
+use std::net::{Ipv4Addr, SocketAddr};
+use std::{sync::Arc, time::Duration};
 use tera::Tera;
+use tokio::net::TcpListener;
+use tokio::sync::broadcast;
+use tokio_postgres::NoTls;
 
-use m::auth::models::{AuthRedis};
+use m::auth::models::AuthRedis;
 use m::chats::models::{RoomChat, UserChat};
 
 use m::distribution::partials;
@@ -20,50 +17,63 @@ use m::distribution::routes_assets;
 
 use m::distribution::routes_photo;
 
-use m::distribution::routes_index;
 use m::distribution::routes_account;
 use m::distribution::routes_booking;
-use m::distribution::routes_provision;
-use m::distribution::routes_room_chats;
-use m::distribution::routes_user_chats;
-use m::distribution::routes_products;
-use m::distribution::routes_purchases;
-use m::distribution::routes_subscriptions;
 use m::distribution::routes_comments;
+use m::distribution::routes_index;
+use m::distribution::routes_products;
+use m::distribution::routes_provision;
+use m::distribution::routes_purchases;
+use m::distribution::routes_room_chats;
 use m::distribution::routes_schedule;
+use m::distribution::routes_subscriptions;
+use m::distribution::routes_user_chats;
 
 #[tokio::main]
 async fn main() {
-
     // ..
     dotenvy::dotenv().ok();
-    let cfg = std::env::var("DATABASE_URL")
-        .expect("DATABASE_URL must be set");
+    let cfg = std::env::var("DATABASE_URL").expect("DATABASE_URL must be set");
     let pg_config: tokio_postgres::Config = cfg
         .parse()
         .expect("DATABASE_URL is not a valid postgres URL");
     let pg = PostgresConnectionManager::new(pg_config, NoTls);
     let pool = bb8::Pool::builder()
-      .max_size(20)
-      .connection_timeout(Duration::from_secs(5))
-      .build(pg).await.expect("postgres pool");
+        .max_size(20)
+        .connection_timeout(Duration::from_secs(5))
+        .build(pg)
+        .await
+        .expect("postgres pool");
     // ..
-    let redis_url = std::env::var("REDIS_URL")
-        .unwrap_or_else(|_| "redis://127.0.0.1:6379".to_owned());
-    let manager = RedisConnectionManager::new(redis_url)
-        .expect("REDIS_URL is invalid");
+    let redis_url =
+        std::env::var("REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:6379".to_owned());
+    let manager = RedisConnectionManager::new(redis_url).expect("REDIS_URL is invalid");
     let conn = bb8::Pool::builder()
         .max_size(20)
         .connection_timeout(Duration::from_secs(5))
-        .build(manager).await.expect("redis pool");
+        .build(manager)
+        .await
+        .expect("redis pool");
     // ..
     pool.get().await.expect("postgres unreachable");
     conn.get().await.expect("redis unreachable");
     // ..
     let (tx, _) = broadcast::channel::<String>(100);
-    let a = Arc::new(AuthRedis { pool: pool.clone(), conn: conn.clone() });
-    let b = Arc::new(RoomChat { rooms: DashMap::new(), pool: pool.clone(), conn: conn.clone() });
-    let c = Arc::new(UserChat { user_set: DashSet::new(), tx, pool: pool.clone(), conn: conn.clone() });
+    let a = Arc::new(AuthRedis {
+        pool: pool.clone(),
+        conn: conn.clone(),
+    });
+    let b = Arc::new(RoomChat {
+        rooms: DashMap::new(),
+        pool: pool.clone(),
+        conn: conn.clone(),
+    });
+    let c = Arc::new(UserChat {
+        user_set: DashSet::new(),
+        tx,
+        pool: pool.clone(),
+        conn: conn.clone(),
+    });
 
     let mut templates = Vec::new();
     for pack in [
@@ -79,7 +89,7 @@ async fn main() {
         routes_index::templates(),
         routes_photo::templates(),
         routes_room_chats::templates(),
-        routes_user_chats::templates()
+        routes_user_chats::templates(),
     ] {
         templates.extend(pack);
     }
@@ -111,6 +121,9 @@ async fn main() {
     let listener = TcpListener::bind(addr).await.expect("bind :8000");
     println!(" listening on.. {:?}", addr);
     axum::serve(
-        listener, app.into_make_service_with_connect_info::<SocketAddr>()
-    ).await.expect("server error");
+        listener,
+        app.into_make_service_with_connect_info::<SocketAddr>(),
+    )
+    .await
+    .expect("server error");
 }
