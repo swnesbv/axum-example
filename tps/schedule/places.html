@@ -1,0 +1,68 @@
+{% extends "base" %}
+{% block title %} select all places {% endblock title %}
+{% block content %}
+<h1 class="container lead my-3">select all places</h1>
+
+{% for i in all %}
+<div class="card mb-2">
+    <div class="card-header">
+        <ul class="list-group list-group-flush">
+            {% include "completed" %}
+            <li class="list-group-item">
+                <sup class="badge text-bg-light">id..</sup>{{ i.id }}
+                <sup class="badge text-bg-light">owner..</sup>{{ i.user_id }}
+            </li>
+            <li class="list-group-item"><sup class="badge text-bg-light">title..</sup>{{ i.title }}</li>
+            {% if i.description %}
+            <li class="list-group-item"><sup class="badge text-bg-light">description..</sup>{{ i.description }}</li>
+            {% endif %}
+        </ul>
+    </div>
+    <div class="card-body">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+                <sup class="badge text-bg-light">hours..</sup>
+                {% if i.hours %}{% for h in i.hours %}<time>{{ h }}</time> {% endfor %}{% endif %}
+            </li>
+            {% if i.non_places %}
+            <li class="list-group-item">
+                <sup class="badge text-bg-light">list non_places</sup>
+                <ul class="list-group list-group-horizontal">
+                    {% for o in i.non_places %}<li class="list-group-item">{{ o }}</li>{% endfor %}
+                </ul>
+            </li>
+            {% endif %}
+        </ul>
+    </div>
+
+    {% if i.places %}
+    <div class="card-body">
+        <form class="mt-2" method="POST">
+            <input type="hidden" name="to_schedule" value="{{ i.id }}" />
+            <div class="card-header">
+                <sup>hour</sup>
+                <select name="record_h" class="form-select w-auto" required>
+                    {% if i.hours %}{% for h in i.hours %}<option value="{{ h }}">{{ h }}</option>{% endfor %}{% endif %}
+                </select>
+            </div>
+            <ul class="flex-wrap list-group list-group-horizontal">
+                {% for p in i.places %}
+                <li class="list-group-item">
+                    <input type="hidden" name="on_off" value="0"><input class="form-check-input me-2" type="checkbox"
+                           onchange="this.previousElementSibling.value = this.checked ? 1 : 0">
+                    <input type="hidden" name="places" value="{{ p }}" />
+                    <sup class="badge text-bg-light">places..</sup>{{ p }}
+                </li>
+                {% endfor %}
+            </ul>
+            <div class="card-footer action-buttons">
+                <input type="submit" value="submit" class="btn btn-sm btn-outline-primary mt-2">
+            </div>
+        </form>
+    </div>
+    {% endif %}
+
+    {% include "created_updated" %}
+</div>
+{% endfor %}
+{% endblock content %}

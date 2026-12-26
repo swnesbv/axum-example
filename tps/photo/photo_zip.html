@@ -1,0 +1,25 @@
+{% extends "base" %}
+{% block title %} zip collections {% endblock %}
+{% block content %}
+<h1 class="lead my-3">zip photo collections</h1>
+<div class="card">
+    <form class="my-3" method="POST" enctype="multipart/form-data">
+        <div class="card-header">
+            <sup>choose product</sup>
+            <select name="to_product" class="form-select w-auto" required>
+                <option value="" disabled selected>please choose an option</option>
+                {% for p in products %}
+                <option value="{{ p.id }}">{{ p.id }} — {{ p.title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="card-body">
+            <input type="file" name="zip" class="form-control" accept=".zip,application/zip" required />
+            <div class="form-text">jpg / png / webp / gif, до 10 изображений</div>
+        </div>
+        <div class="card-footer">
+            <button type="submit" class="btn btn-outline-primary btn-sm">submit</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,173 @@
+{% extends "base" %}
+{% block title %} dialogue chat {% endblock title %}
+
+{% block content %}
+
+<h1 class="container lead my-1">dialogue chat (room)</h1>
+
+<div class="card">
+<div class="row">
+
+    <div class="col-sm-4">
+        {% if ssc %}
+        <div class="card-header">
+        <sup class="badge text-bg-light">select signed dialogs</sup>
+        </div>
+        <div class="card-body">
+        <ul class="list-group list-group-flush shadow mt-2">
+            {% for i in ssc %}
+            <li class="list-group-item">
+                <sup class="badge text-bg-light">{{ i.additionally.name }}</sup>
+            </li>
+            {% endfor %}
+        </ul>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="card col-sm-8">
+    {% if all %}
+    <div class="card-body">
+    <ul class="list-group list-group-flush">
+    {% for i in all %}
+        {% if i.user_id == id %}
+        {% if i.joined %}
+        <li class="list-group-item d-flex flex-column align-items-end mb-1">
+            <sup class="badge rounded-pill text-bg-success">
+                {{ i.joined }}
+            </sup>
+            <time><sup>{{ i.created_at }}</sup></time>
+        </li>
+        {% endif %}
+        {% if i.message %}
+        <li class="list-group-item d-flex flex-column align-items-end mb-1">
+            <span class="shadow rounded-pill">
+                <span class="mx-2">
+                    {{ i.message }}
+                </span>
+            </span>
+            <time><sub>{{ i.created_at }}</sub></time>
+        </li>
+        {% endif %}
+        {% if i.came_out %}
+        <li class="list-group-item d-flex flex-column align-items-end mb-1">
+            <sup class="badge rounded-pill text-bg-warning">
+                {{ i.came_out }}
+            </sup>
+            <time><sub>{{ i.created_at }}</sub></time>
+        </li>
+        {% endif %}
+
+        {% else %}
+        {% if i.joined %}
+        <li class="list-group-item d-flex flex-column align-items-start mb-1">
+            <sup class="badge rounded-pill text-bg-success">
+                {{ i.joined }}
+            </sup>
+            <time><sup>{{ i.created_at }}</sup></time>
+        </li>
+        {% endif %}
+        {% if i.message %}
+        <li class="list-group-item d-flex flex-column align-items-start mb-1">
+            <span class="shadow rounded-pill">
+                <span class="mx-2">
+                    {{ i.message }}
+                </span>
+            </span>
+            <time><sub>{{ i.created_at }}</sub></time>
+        </li>
+        {% endif %}
+        {% if i.came_out %}
+        <li class="list-group-item d-flex flex-column align-items-start mb-1">
+            <sup class="badge rounded-pill text-bg-warning">
+                {{ i.came_out }}
+            </sup>
+            <time><sup>{{ i.created_at }}</sup></time>
+        </li>
+        {% endif %}
+
+        {% endif %}
+    {% endfor %}
+    </ul>
+    </div>
+    {% endif %}
+
+    <div class="card-body mt-2">
+
+    <input id="username" type="hidden" value="{{ name }}" class="form-control my-2" />
+    <input id="channel" type="hidden" value="{{ c_int }}" class="form-control my-2" />
+    <button id="join-chat" type="button" class="btn btn-sm btn-outline-primary my-1">join chat</button>
+
+    <ul id="add" class="list-group list-group-flush"></ul>
+
+    <div class="input-group">
+        <input id="input" type="text" placeholder="chat" class="form-control my-2" />
+        <input id="btnmsg" type="button" value="send" class="btn btn-sm btn-outline-primary my-2" />
+    </div>
+
+    </div>
+    </div>
+
+    </div>
+</div>
+
+
+<script>
+(() => {
+    const myId = String({{ id }});
+    const username = document.querySelector("#username");
+    const channel = document.querySelector("#channel");
+    const joinBtn = document.querySelector("#join-chat");
+    const add = document.querySelector("#add");
+    const input = document.querySelector("#input");
+    const btnMsg = document.querySelector("#btnmsg");
+
+    let ws = null;
+    btnMsg.disabled = true;
+
+    function addLine(m) {
+        const li = document.createElement("li");
+        li.className = "list-group-item d-flex flex-column mb-1 " +
+            (String(m.id) === myId ? "align-items-end" : "align-items-start");
+        const span = document.createElement("span");
+        span.className = "shadow rounded-pill p-2";
+        span.textContent = m.txt;
+        li.appendChild(span);
+        add.appendChild(li);
+        li.scrollIntoView({ block: "end" });
+    }
+
+    function send() {
+        const text = input.value.trim();
+        if (!text || !ws || ws.readyState !== WebSocket.OPEN) return;
+        ws.send(text);
+        input.value = "";
+    }
+
+    joinBtn.addEventListener("click", () => {
+        joinBtn.disabled = true;
+        const proto = location.protocol === "https:" ? "wss:" : "ws:";
+        ws = new WebSocket(`${proto}//${location.host}/chat-room/rm/{{ c_int }}`);
+
+        ws.onopen = () => {
+            ws.send(JSON.stringify({ username: username.value, channel: channel.value }));
+            btnMsg.disabled = false;
+        };
+        ws.onmessage = (e) => {
+            try { addLine(JSON.parse(e.data)); }
+            catch (err) { console.error("bad frame", e.data, err); }
+        };
+        ws.onerror = (e) => console.error("ws error", e);
+        ws.onclose = () => {
+            btnMsg.disabled = true;
+            joinBtn.disabled = false;
+            ws = null;
+        };
+    });
+
+    btnMsg.addEventListener("click", send);
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") send(); });
+})();
+</script>
+
+{% endblock content %}

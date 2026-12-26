@@ -1,0 +1,16 @@
+{% extends "base" %}
+{% block title %} slider photo {% endblock title %}
+{% block content %}
+<h1 class="lead my-3">slider photo</h1>
+{% if i %}
+<div class="card mb-2">
+    <div class="card-body d-flex flex-wrap">
+        {% for src in i %}
+        <figure class="m-2"><img height="160" src="{{ src }}" alt="slide"></figure>
+        {% endfor %}
+    </div>
+</div>
+{% else %}
+<p class="alert alert-warning">no images</p>
+{% endif %}
+{% endblock content %}

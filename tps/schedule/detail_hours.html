@@ -1,0 +1,30 @@
+{% extends "base" %}
+{% block title %} schedule detail {% endblock title %}
+{% block content %}
+<h1 class="lead my-3">detail schedule.. {% if i %}{{ i.title }}{% endif %}</h1>
+{% if i %}
+<div class="card">
+    <div class="card-header">
+        <ul class="list-group list-group-flush">
+            {% include "completed" %}
+            <li class="list-group-item">
+                <sup class="badge text-bg-light">id..</sup><sub>{{ i.id }}</sub>
+                <sup class="badge text-bg-light">owner..</sup><sub>{{ i.user_id }}</sub>
+            </li>
+            <li class="list-group-item"><sup class="badge text-bg-light">title..</sup>{{ i.title }}</li>
+            <li class="list-group-item"><sup class="badge text-bg-light">description..</sup>{{ i.description }}</li>
+        </ul>
+    </div>
+    <div class="card-body">
+        <ul class="list-group list-group-flush">
+            {% include "st_en_hour" %}
+        </ul>
+    </div>
+    {% include "created_updated" %}
+    <div class="card-footer">
+        <a class="btn btn-outline-primary btn-sm me-2" href="/schedule/select">select hour</a>
+        <a class="btn btn-outline-primary btn-sm" href="/schedule/places">select places</a>
+    </div>
+</div>
+{% endif %}
+{% endblock content %}

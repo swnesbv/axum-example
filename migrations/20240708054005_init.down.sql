@@ -1,0 +1,17 @@
+-- FIX: обратный порядок, IF EXISTS, CASCADE,正确的 имена таблиц, точки с запятой
+DROP TABLE IF EXISTS collections   CASCADE;
+DROP TABLE IF EXISTS slider        CASCADE;
+DROP TABLE IF EXISTS chat_groups   CASCADE;
+DROP TABLE IF EXISTS chat_room     CASCADE;
+DROP TABLE IF EXISTS chat_public   CASCADE;
+DROP TABLE IF EXISTS subscriptions CASCADE;
+DROP TABLE IF EXISTS groups        CASCADE;
+DROP TABLE IF EXISTS recording     CASCADE;
+DROP TABLE IF EXISTS schedule      CASCADE;
+DROP TABLE IF EXISTS booking       CASCADE;
+DROP TABLE IF EXISTS provision_h   CASCADE;
+DROP TABLE IF EXISTS provision_d   CASCADE;
+DROP TABLE IF EXISTS purchases     CASCADE;
+DROP TABLE IF EXISTS products      CASCADE;
+DROP TABLE IF EXISTS article       CASCADE;
+DROP TABLE IF EXISTS users         CASCADE;
