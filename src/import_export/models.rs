@@ -1,9 +1,8 @@
-use chrono::serde::ts_seconds_option;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use std::fmt;
 
-use crate::util::date_config::date_format;
+use crate::util::dt;
 
 pub struct SliceDisplay<'a, T: 'a>(pub &'a [T]);
 impl<'a, T: fmt::Display + 'a> fmt::Display for SliceDisplay<'a, T> {
@@ -29,10 +28,10 @@ pub struct CsvUser {
     pub password: String,
     pub img: Option<String>,
     pub status: Vec<String>,
-    #[serde(with = "date_format")]
-    pub created_at: DateTime<Utc>,
-    #[serde(with = "ts_seconds_option")]
-    pub updated_at: Option<DateTime<Utc>>,
+	#[serde(with = "dt")]
+	pub created_at: DateTime<Utc>,
+	#[serde(with = "dt::option", default)]
+	pub updated_at: Option<DateTime<Utc>>,
 }
 
 #[derive(Debug, Deserialize)]

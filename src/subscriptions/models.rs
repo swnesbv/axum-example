@@ -2,8 +2,7 @@ use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::util::date_config::date_format;
-use chrono::serde::ts_seconds_option;
+use crate::util::dt;
 
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 pub struct Key {
@@ -37,9 +36,9 @@ pub struct Subscription {
     pub dialogue: Option<String>,
     pub additionally: Value,
     pub completed: bool,
-    #[serde(with = "date_format")]
+    #[serde(with = "dt")]
     pub created_at: DateTime<Utc>,
-    #[serde(with = "ts_seconds_option")]
+    #[serde(with = "dt::option", default)]
     pub updated_at: Option<DateTime<Utc>>,
 }
 
@@ -70,8 +69,8 @@ pub struct Group {
     pub description: Option<String>,
     pub img: Option<String>,
     pub completed: bool,
-    #[serde(with = "date_format")]
+    #[serde(with = "dt")]
     pub created_at: DateTime<Utc>,
-    #[serde(with = "ts_seconds_option")]
+    #[serde(with = "dt::option", default)]
     pub updated_at: Option<DateTime<Utc>>,
 }

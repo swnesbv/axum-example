@@ -1,8 +1,7 @@
-use chrono::serde::ts_seconds_option;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 
-use crate::util::date_config::date_format;
+use crate::util::dt;
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct FormUpdateSlider {
@@ -30,10 +29,10 @@ pub struct Slider {
     pub description: Option<serde_json::Value>,
     pub img: Option<serde_json::Value>,
     pub completed: bool,
-    #[serde(with = "date_format")]
-    pub created_at: DateTime<Utc>,
-    #[serde(with = "ts_seconds_option")]
-    pub updated_at: Option<DateTime<Utc>>,
+	#[serde(with = "dt")]
+	pub created_at: DateTime<Utc>,
+	#[serde(with = "dt::option", default)]
+	pub updated_at: Option<DateTime<Utc>>,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -43,10 +42,10 @@ pub struct Collections {
     pub to_product: i32,
     pub img: Vec<String>,
     pub completed: bool,
-    #[serde(with = "date_format")]
-    pub created_at: DateTime<Utc>,
-    #[serde(with = "ts_seconds_option")]
-    pub updated_at: Option<DateTime<Utc>>,
+	#[serde(with = "dt")]
+	pub created_at: DateTime<Utc>,
+	#[serde(with = "dt::option", default)]
+	pub updated_at: Option<DateTime<Utc>>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]

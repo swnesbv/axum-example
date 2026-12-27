@@ -1,5 +1,4 @@
-use crate::util::date_config::date_format;
-use chrono::serde::ts_seconds_option;
+use crate::util::dt;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -14,10 +13,10 @@ pub struct JsCmt {
     pub name: String,
     pub msg: String,
     pub completed: bool,
-    #[serde(with = "date_format")]
-    pub created_at: DateTime<Utc>,
-    #[serde(with = "ts_seconds_option")]
-    pub updated_at: Option<DateTime<Utc>>,
+	#[serde(with = "dt")]
+	pub created_at: DateTime<Utc>,
+	#[serde(with = "dt::option", default)]
+	pub updated_at: Option<DateTime<Utc>>,
 }
 
 #[derive(Default, Debug, Clone, Deserialize, Serialize)]
@@ -44,10 +43,10 @@ pub struct Cmt {
     pub name: String,
     pub msg: String,
     pub completed: bool,
-    #[serde(with = "date_format")]
-    pub created_at: DateTime<Utc>,
-    #[serde(with = "ts_seconds_option")]
-    pub updated_at: Option<DateTime<Utc>>,
+	#[serde(with = "dt")]
+	pub created_at: DateTime<Utc>,
+	#[serde(with = "dt::option", default)]
+	pub updated_at: Option<DateTime<Utc>>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
@@ -61,7 +60,7 @@ pub struct FormComment {
 pub struct UpCmt {
     pub msg: String,
     pub completed: bool,
-    #[serde(with = "ts_seconds_option")]
+    #[serde(with = "dt::option", default)]
     pub updated_at: Option<DateTime<Utc>>,
 }
 

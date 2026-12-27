@@ -1,9 +1,8 @@
 use axum::{body::Body, http::Response};
-use chrono::serde::ts_seconds_option;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 
-use crate::util::date_config::date_format;
+use crate::util::dt;
 
 #[derive(Serialize)]
 pub struct NaUser {
@@ -21,10 +20,10 @@ pub struct ListUser {
     pub username: String,
     pub img: Option<String>,
     pub status: Vec<String>,
-    #[serde(with = "date_format")]
-    pub created_at: DateTime<Utc>,
-    #[serde(with = "ts_seconds_option")]
-    pub updated_at: Option<DateTime<Utc>>,
+	#[serde(with = "dt")]
+	pub created_at: DateTime<Utc>,
+	#[serde(with = "dt::option", default)]
+	pub updated_at: Option<DateTime<Utc>>,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -38,7 +37,7 @@ pub struct FormNewUser {
 pub struct UpdateUser {
     pub email: String,
     pub username: String,
-    #[serde(with = "ts_seconds_option")]
+    #[serde(with = "dt::option", default)]
     pub updated_at: Option<DateTime<Utc>>,
 }
 
@@ -51,7 +50,7 @@ pub struct FormUpdateUser {
 #[derive(Serialize)]
 pub struct PasswordChange {
     pub password: String,
-    #[serde(with = "ts_seconds_option")]
+    #[serde(with = "dt::option", default)]
     pub updated_at: Option<DateTime<Utc>>,
 }
 

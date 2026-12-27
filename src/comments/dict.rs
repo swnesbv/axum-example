@@ -103,7 +103,6 @@ pub async fn update_cmt(
         return Err(Some("bad table".into()));
     }
     let pg = pool.get().await.map_err(|e| Some(e.to_string()))?;
-    // updated_at — epoch-секунды: JsCmt.updated_at uses ts_seconds_option
     let x = format!(
         "UPDATE {tab} SET dict=JSONB_SET(JSONB_SET(dict, ARRAY[$1::text,'msg'], to_jsonb(COALESCE($2::text, dict[$1::text]->>'msg')), false), ARRAY[$1::text,'updated_at'], to_jsonb(extract(epoch from now())::bigint), false) WHERE id=$3 AND (dict[$1::text]->>'user_id')::int = $4;"
     );

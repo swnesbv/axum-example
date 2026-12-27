@@ -169,37 +169,3 @@ pub fn pct_decode(s: &str) -> String {
     }
     String::from_utf8_lossy(&out).into_owned()
 }
-
-
-//..
-
-/*fn main() {
-    let a = vec!["1", "0", "1", "n"];
-    let c = to_vec_bool(a);
-    println!("c = {:?}", c);
-
-    let mut f = Vec::new();
-    if let Some(v) = c {
-        for i in v {
-            if i {
-                f.push(i);
-            }
-        }
-    }
-    println!("f.. {:?}", f);
-}*/
-
-/*fn main() {
-    let a = vec!["1", "0", "1", "0"];
-    let b = vec![1, 2, 3, 4];
-    let c = to_bool(a);
-    println!("c = {:?}", c);
-
-    let mut f: Vec<i32> = vec![];
-    for (d,e) in c.iter().zip(b.iter()) {
-        if *d == true {
-            f.push(*e);
-        }
-    }
-    println!("f.. {:?}", f);
-}*/

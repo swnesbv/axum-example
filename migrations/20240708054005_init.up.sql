@@ -17,6 +17,8 @@ CREATE TABLE users (
 INSERT INTO users (email, username, password, status, created_at)
 VALUES ('admin@gmail.com', 'admin', '$argon2id$v=19$m=19456,t=2,p=1$U2s4afnopEIJaNzB4lbGiQ$IK9IAEGxULryFnlXU0p+B4dyTZKGJ8SHeWzu6LxYyWA', ARRAY['admin'], NOW());
 INSERT INTO users (email, username, password, status, created_at)
+VALUES ('one@example.com', 'one', '$argon2id$v=19$m=19456,t=2,p=1$U2s4afnopEIJaNzB4lbGiQ$IK9IAEGxULryFnlXU0p+B4dyTZKGJ8SHeWzu6LxYyWA', ARRAY['simply'], NOW());
+INSERT INTO users (email, username, password, status, created_at)
 VALUES ('two@example.com', 'two', '$argon2id$v=19$m=19456,t=2,p=1$U2s4afnopEIJaNzB4lbGiQ$IK9IAEGxULryFnlXU0p+B4dyTZKGJ8SHeWzu6LxYyWA', ARRAY['simply'], NOW());
 INSERT INTO users (email, username, password, status, created_at)
 VALUES ('three@example.com', 'three', '$argon2id$v=19$m=19456,t=2,p=1$U2s4afnopEIJaNzB4lbGiQ$IK9IAEGxULryFnlXU0p+B4dyTZKGJ8SHeWzu6LxYyWA', ARRAY['simply'], NOW());
@@ -168,7 +170,6 @@ CREATE TABLE subscriptions (
     dialogue     TEXT         UNIQUE,
     additionally JSON         NOT NULL,
     completed    BOOLEAN      NOT NULL DEFAULT false,
-    comments     JSON[],
     created_at   TIMESTAMPTZ  NOT NULL,
     updated_at   TIMESTAMPTZ,
     FOREIGN KEY (user_id)  REFERENCES users(id) ON DELETE CASCADE,

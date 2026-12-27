@@ -8,7 +8,7 @@ use crate::{
     auth::check::in_check,
     auth::models::AuToken,
     common::{PgPool, RedisPool},
-    util::date_config::date_format,
+    util::dt,
 };
 
 async fn checked(conn: RedisPool, headers: HeaderMap) -> Result<Option<AuToken>, Option<String>> {
@@ -82,7 +82,7 @@ pub struct Public {
     pub joined: Option<String>,
     pub came_out: Option<String>,
     pub message: Option<String>,
-    #[serde(with = "date_format")]
+    #[serde(with = "dt")]
     pub created_at: DateTime<Utc>,
 }
 
@@ -94,7 +94,7 @@ pub struct Room {
     pub came_out: Option<String>,
     pub message: Option<String>,
     pub room: String,
-    #[serde(with = "date_format")]
+    #[serde(with = "dt")]
     pub created_at: DateTime<Utc>,
 }
 

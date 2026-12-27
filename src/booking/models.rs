@@ -1,8 +1,7 @@
-use chrono::serde::ts_seconds_option;
 use chrono::{DateTime, NaiveDate, NaiveDateTime, Utc};
 use serde::{Deserialize, Serialize};
 
-use crate::util::date_config::date_format;
+use crate::util::dt;
 
 #[derive(Deserialize, Serialize)]
 pub struct FormNewBooking {
@@ -28,10 +27,10 @@ pub struct ListBkg {
     pub st_hour: Option<NaiveDateTime>,
     pub en_hour: Option<NaiveDateTime>,
     pub completed: bool,
-    #[serde(with = "date_format")]
-    pub created_at: DateTime<Utc>,
-    #[serde(with = "ts_seconds_option")]
-    pub updated_at: Option<DateTime<Utc>>,
+	#[serde(with = "dt")]
+	pub created_at: DateTime<Utc>,
+	#[serde(with = "dt::option", default)]
+	pub updated_at: Option<DateTime<Utc>>,
 }
 
 #[derive(Serialize)]
@@ -46,10 +45,10 @@ pub struct AllPrD {
     pub e_dates: Option<Vec<NaiveDate>>,
     pub dates: Option<Vec<NaiveDate>>,
     pub completed: bool,
-    #[serde(with = "date_format")]
-    pub created_at: DateTime<Utc>,
-    #[serde(with = "ts_seconds_option")]
-    pub updated_at: Option<DateTime<Utc>>,
+	#[serde(with = "dt")]
+	pub created_at: DateTime<Utc>,
+	#[serde(with = "dt::option", default)]
+	pub updated_at: Option<DateTime<Utc>>,
 }
 
 #[derive(Clone, Default, Serialize)]
@@ -69,10 +68,10 @@ pub struct CheckListPrD {
     pub e_dates: Option<Vec<NaiveDate>>,
     pub dates: Option<Vec<NaiveDate>>,
     pub completed: bool,
-    #[serde(with = "date_format")]
-    pub created_at: DateTime<Utc>,
-    #[serde(with = "ts_seconds_option")]
-    pub updated_at: Option<DateTime<Utc>>,
+	#[serde(with = "dt")]
+	pub created_at: DateTime<Utc>,
+	#[serde(with = "dt::option", default)]
+	pub updated_at: Option<DateTime<Utc>>,
 }
 #[derive(Clone, Default, Serialize)]
 pub struct CheckListPrH {
@@ -86,8 +85,8 @@ pub struct CheckListPrH {
     pub e_hours: Option<Vec<NaiveDateTime>>,
     pub hours: Option<Vec<NaiveDateTime>>,
     pub completed: bool,
-    #[serde(with = "date_format")]
-    pub created_at: DateTime<Utc>,
-    #[serde(with = "ts_seconds_option")]
-    pub updated_at: Option<DateTime<Utc>>,
+	#[serde(with = "dt")]
+	pub created_at: DateTime<Utc>,
+	#[serde(with = "dt::option", default)]
+	pub updated_at: Option<DateTime<Utc>>,
 }
