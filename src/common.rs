@@ -118,6 +118,61 @@ pub fn to_vec_bool(v: Vec<&str>) -> Option<Vec<bool>> {
     v.iter().map(|i| to_bool(i)).collect()
 }
 
+
+/// Percent-encoding (RFC 3986): всё, кроме unreserved [A-Za-z0-9-_.~],
+/// превращается в %XX. Результат — чистый ASCII, годный для Set-Cookie
+/// с любым UTF-8 текстом (кириллица, пробелы, ';', ',', '=').
+pub fn pct_encode(s: &str) -> String {
+    const HEX: &[u8; 16] = b"0123456789ABCDEF";
+    let mut out = String::with_capacity(s.len());
+    for &b in s.as_bytes() {
+        match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
+                out.push(b as char);
+            }
+            _ => {
+                out.push('%');
+                out.push(HEX[(b >> 4) as usize] as char);
+                out.push(HEX[(b & 0x0F) as usize] as char);
+            }
+        }
+    }
+    out
+}
+
+/// Обратное к pct_encode. Некорректные %XX оставляет как есть,
+/// битый UTF-8 заменяет U+FFFD — никогда не паникует.
+pub fn pct_decode(s: &str) -> String {
+    fn hex(c: u8) -> Option<u8> {
+        match c {
+            b'0'..=b'9' => Some(c - b'0'),
+            b'a'..=b'f' => Some(c - b'a' + 10),
+            b'A'..=b'F' => Some(c - b'A' + 10),
+            _ => None,
+        }
+    }
+    let b = s.as_bytes();
+    let mut out: Vec<u8> = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+
+        if b[i] == b'%' && i + 2 < b.len()
+            && let (Some(h), Some(l)) = (hex(b[i + 1]), hex(b[i + 2])) {
+                out.push((h << 4) | l);
+                i += 3;
+                continue;
+            }
+
+        out.push(b[i]);
+        i += 1;
+
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+
+//..
+
 /*fn main() {
     let a = vec!["1", "0", "1", "n"];
     let c = to_vec_bool(a);

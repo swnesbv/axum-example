@@ -44,7 +44,7 @@ pub async fn post_ssc_user(
         _ => return Redirect::to("/account/login").into_response(),
     };
     let Some(to_user) = form.to_user else {
-        return Redirect::to("/subscriptions/ssc-owner").into_response();
+        return Redirect::to("/account/users").into_response();
     };
     if to_user == t.id {
         return add_msg(
@@ -72,8 +72,27 @@ pub async fn post_ssc_user(
             .await;
         }
     }
+    // FIX: не плодим дубли — уникальность (user_id, to_user) в схеме не задана
+    match pg
+        .query_opt(
+            "SELECT 1 FROM subscriptions WHERE user_id=$1 AND to_user=$2",
+            &[&t.id, &to_user],
+        )
+        .await
+    {
+        Ok(Some(_)) => {
+            return add_msg(
+                "вы уже подписаны на этого пользователя".into(),
+                "info".into(),
+                "/account/users".into(),
+            )
+            .await;
+        }
+        Ok(None) => {}
+        Err(e) => return add_msg(e.to_string(), "danger".into(), "/account/users".into()).await,
+    }
     drop(pg);
-    // FIX: title UNIQUE — генерируем уникальный, ошибку не глотаем
+
     let title = uniq_title("ssc-user", t.id, to_user);
     if let Err(e) = insert_ssc_user(
         i.pool.clone(),
@@ -92,7 +111,13 @@ pub async fn post_ssc_user(
         )
         .await;
     }
-    Redirect::to("/subscriptions/ssc-owner").into_response()
+    // успех — возвращаемся на список пользователей с flash-сообщением
+    add_msg(
+        "подписка оформлена".into(),
+        "success".into(),
+        "/account/users".into(),
+    )
+    .await
 }
 
 pub async fn get_creat_group(

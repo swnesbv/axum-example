@@ -68,24 +68,22 @@
                 <sub>creat..</sub>
         </a>
         </li>
-        {% if ssc %}
-        <li class="list-group-item">
-            {% set_global has_ssc = false %}
-            {% for s in ssc %}
-                {% if s.user_id == i.id or s.to_user == i.id %}
-                    {% set_global has_ssc = true %}
+
+        {% if visit %}
+            <li class="list-group-item">
+                {% if i.id == visit.id %}
+                    <sup class="badge text-bg-secondary mt-2">you..</sup>
+                {% elif i.id in my_ssc %}
+                    <sup class="badge text-bg-success mt-2">subscription..</sup>
+                {% else %}
+                    <form method="POST" action="/account/users">
+                        <input type="hidden" name="to_user" value="{{ i.id }}" />
+                        <input type="submit" value="subscribe" class="btn btn-sm btn-outline-primary mt-3">
+                    </form>
                 {% endif %}
-            {% endfor %}
-            {% if has_ssc %}
-                <sup class="badge text-bg-success mt-2">subscription..</sup>
-            {% elif visit %}
-                <form method="POST">
-                    <input type="hidden" name="to_user" value="{{ i.id }}" />
-                    <input type="submit" value="subscribe" class="btn btn-sm btn-outline-primary mt-3">
-                </form>
-            {% endif %}
-        </li>
+            </li>
         {% endif %}
+
         </ul>
     </div>
 </div>

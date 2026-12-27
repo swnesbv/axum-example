@@ -1,7 +1,7 @@
 use axum::http::header::{COOKIE, HeaderMap};
 use jwt_simple::prelude::*;
 
-use crate::auth::models::AuToken;
+use crate::{auth::models::AuToken, common::pct_decode};
 
 /// Чтение ключа не блокирует runtime. `Err(None)` больше не используется.
 pub async fn a_read(path: String) -> Result<Vec<u8>, Option<std::io::Error>> {
@@ -64,9 +64,8 @@ pub async fn some_cookie(name: String, headers: HeaderMap) -> Option<String> {
     cookie_value(&headers, &name).map(str::to_string)
 }
 
-/// Flash `to_msg` пишется как `текст,уровень`.
-/// Уровень — хвост после последней запятой, поэтому и `=`, и запятые в тексте живы.
-/// Нет cookie или пустой текст — `Ok(None)`.
+/// Flash `to_msg` пишется как `pct_encode(текст),pct_encode(уровень)`.
+/// Декодируем обе части; старые ASCII-cookie без '%' читаются как раньше.
 pub async fn read_msg(headers: HeaderMap) -> Result<Option<Vec<String>>, Option<String>> {
     let Some(token) = cookie_value(&headers, "to_msg") else {
         return Ok(None);
@@ -75,11 +74,14 @@ pub async fn read_msg(headers: HeaderMap) -> Result<Option<Vec<String>>, Option<
         return Ok(None);
     }
     let (text, level) = token.rsplit_once(',').unwrap_or((token, "danger"));
+    let text = pct_decode(text);
+    let level = pct_decode(level);
     if text.is_empty() {
         return Ok(None);
     }
-    Ok(Some(vec![text.to_string(), level.to_string()]))
+    Ok(Some(vec![text, level]))
 }
+
 
 pub async fn parse_cookie(
     name: String,

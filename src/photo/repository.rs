@@ -1,7 +1,14 @@
-use crate::{common::PgPool, photo::models::Collections, products::models::ProductsSlider};
+use crate::{
+    common::{PgPool, pct_encode},
+    photo::models::Collections,
+    products::models::ProductsSlider,
+};
 use axum::{
     body::Body,
-    http::{Response, StatusCode},
+    http::{
+        HeaderValue, Response, StatusCode,
+        header::{LOCATION, SET_COOKIE},
+    },
 };
 use serde_json::Value;
 
@@ -13,10 +20,6 @@ fn to_vec(v: Value) -> Vec<String> {
                 .collect()
         })
         .unwrap_or_default()
-}
-// FIX: санитизация текста cookie (';' и переводы строк ломают парсинг)
-fn clean(s: &str) -> String {
-    s.replace(';', ".").replace(['\n', '\r'], " ")
 }
 
 pub async fn slider_id(
@@ -83,19 +86,29 @@ pub async fn sl_photo(pool: PgPool, id: i32) -> Result<Option<Vec<String>>, Opti
     Ok(Some(to_vec(v.unwrap_or(Value::Null))))
 }
 
-pub fn del_msg(err: String, alert: String, url: String) -> Response<Body> {
-    let token = clean(&format!("{err},{alert}"));
-    Response::builder()
-        .status(StatusCode::FOUND)
-        .header("Location", url)
-        // FIX: Path=/ (cookie виден на всей странице, а не только на пути редиректа)
-        .header(
-            "Set-Cookie",
-            format!("to_msg={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=60"),
-        )
-        .body(Body::empty())
-        .unwrap()
+pub fn del_msg(
+    err: String, alert: String, url: String
+) -> Response<Body> {
+
+    // FIX: кириллица в заголовке -> http::Error(InvalidHeaderValue) -> паника unwrap.
+    // Кодируем текст и уровень ПО ОТДЕЛЬНОСТИ: разделитель ',' остаётся живым
+    // для rsplit_once(',') в read_msg.
+    let token = format!("{},{}", pct_encode(&err), pct_encode(&alert));
+    let cookie = format!("to_msg={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=60");
+
+    // Ответ собираем без builder/unwrap — паника невозможна в принципе.
+    let mut resp = Response::new(Body::empty());
+    *resp.status_mut() = StatusCode::FOUND;
+    resp.headers_mut().insert(
+        LOCATION,
+        HeaderValue::from_str(&url).unwrap_or_else(|_| HeaderValue::from_static("/")),
+    );
+    if let Ok(v) = HeaderValue::from_str(&cookie) {
+        resp.headers_mut().insert(SET_COOKIE, v);
+    }
+    resp
 }
+
 pub async fn add_msg(err: String, alert: String, url: String) -> Response<Body> {
     del_msg(err, alert, url)
 }
