@@ -1,13 +1,13 @@
 use crate::{
-    comments::models::{Cmt, FormUpdateCmt},
-    comments::views::{read_comments_pub, tab_ok},
+    comments::models_id::{Cmt, FormUpdateCmt},
+    comments::views_id::{read_comments_pub, tab_ok},
     common::{PgPool, to_bool},
 };
 use chrono::Utc;
 
 pub async fn cmt_del(
     pool: PgPool,
-    name: &str,
+    name_id: &i32,
     cid: &str,
     tab: &str,
 ) -> Result<u64, Option<String>> {
@@ -19,7 +19,7 @@ pub async fn cmt_del(
     let row = tx
         .query_one(
             &format!("SELECT comments FROM {tab} WHERE username=$1 FOR UPDATE"),
-            &[&name],
+            &[&name_id],
         )
         .await
         .map_err(|e| Some(e.to_string()))?;
@@ -34,7 +34,7 @@ pub async fn cmt_del(
             &format!(
                 "UPDATE {tab} SET comments=ARRAY_REMOVE(comments, comments[$1]) WHERE username=$2"
             ),
-            &[&(index as i32), &name],
+            &[&(index as i32), &name_id],
         )
         .await
         .map_err(|e| Some(e.to_string()))?;
@@ -44,7 +44,7 @@ pub async fn cmt_del(
 
 pub async fn replace_cms(
     pool: PgPool,
-    name: &str,
+    name_id: &i32,
     cid: &str,
     f: FormUpdateCmt,
     tab: &str,
@@ -57,7 +57,7 @@ pub async fn replace_cms(
     let row = tx
         .query_one(
             &format!("SELECT comments FROM {tab} WHERE username=$1 FOR UPDATE"),
-            &[&name],
+            &[&name_id],
         )
         .await
         .map_err(|e| Some(e.to_string()))?;
@@ -73,14 +73,14 @@ pub async fn replace_cms(
         user_id: old.user_id,
         tab_id: old.tab_id,
         email: old.email.clone(),
-        name: old.name.clone(),
+        name_id: old.name_id,
         msg: f.msg.unwrap_or_else(|| old.msg.clone()),
         completed: cpt,
         created_at: old.created_at,
         updated_at: Some(Utc::now()),
     };
     let re_val = serde_json::to_value(a).map_err(|e| Some(e.to_string()))?;
-    let r = tx.execute(&format!("UPDATE {tab} SET comments=ARRAY_REPLACE(comments, comments[$1], $2) WHERE username=$3"), &[&((pos + 1) as i32), &re_val, &name]).await.map_err(|e| Some(e.to_string()))?;
+    let r = tx.execute(&format!("UPDATE {tab} SET comments=ARRAY_REPLACE(comments, comments[$1], $2) WHERE username=$3"), &[&((pos + 1) as i32), &re_val, &name_id]).await.map_err(|e| Some(e.to_string()))?;
     tx.commit().await.map_err(|e| Some(e.to_string()))?;
     Ok(r)
 }
