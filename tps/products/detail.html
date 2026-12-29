@@ -4,7 +4,9 @@
 
 <h1 class="container lead my-3">products..</h1>
 
+{% if s.id != 0 %}
 {% include "slider_products" %}
+{% endif %}
 
 <div class="card">
 	<div class="card-header">
@@ -32,7 +34,7 @@
 		<sup class="badge text-bg-light">categories..</sup>
 		{% if i.categories %}
 			{% for c in i.categories %}
-			<sub>{{ c }}</sub>
+			<sub class="shadow">{{ c }}</sub>
 			{% endfor %}
 		{% endif %}
 		</li>
@@ -42,27 +44,27 @@
 	{% if i.amount %}
 	<div class="card-body">
 	<sup>amount..</sup>
-	<ul class="list-group list-group-horizontal my-2">
+	<ul class="list-group list-group-horizontal">
 		{% if i.amount.container %}
-		<li class="list-group-item">
+		<li class="shadow list-group-item">
 			<sup class="badge text-bg-light">container..</sup>
 				<sup>{{ i.amount.container }}</sup>
 		</li>
 		{% endif %}
 		{% if i.amount.boxes %}
-		<li class="list-group-item">
+		<li class="shadow list-group-item">
 			<sup class="badge text-bg-light">boxes..</sup>
 				<sub>{{ i.amount.boxes }}</sub>
 		</li>
 		{% endif %}
 		{% if i.amount.carton %}
-		<li class="list-group-item">
+		<li class="shadow list-group-item">
 			<sup class="badge text-bg-light">carton..</sup>
 				<sub>{{ i.amount.carton }}</sub>
 		</li>
 		{% endif %}
 		{% if i.amount.units %}
-		<li class="list-group-item">
+		<li class="shadow list-group-item">
 			<sup class="badge text-bg-light">units..</sup>
 				<sub>{{ i.amount.units }}</sub>
 		</li>
@@ -74,27 +76,27 @@
 	{% if i.price %}
 	<div class="card-body">
 	<sup>price..</sup>
-	<ul class="list-group list-group-horizontal my-2">
+	<ul class="list-group list-group-horizontal">
 		{% if i.price.container %}
-		<li class="list-group-item">
+		<li class="shadow list-group-item">
 			<sup class="badge text-bg-light">container..</sup>
 				<sub>{{ i.price.container }}</sub>
 		</li>
 		{% endif %}
 		{% if i.price.boxes %}
-		<li class="list-group-item">
+		<li class="shadow list-group-item">
 			<sup class="badge text-bg-light">boxes..</sup>
 				<sub>{{ i.price.boxes }}</sub>
 		</li>
 		{% endif %}
 		{% if i.price.carton %}
-		<li class="list-group-item">
+		<li class="shadow list-group-item">
 			<sup class="badge text-bg-light">carton..</sup>
 				<sub>{{ i.price.carton }}</sub>
 		</li>
 		{% endif %}
 		{% if i.price.units %}
-		<li class="list-group-item">
+		<li class="shadow list-group-item">
 			<sup class="badge text-bg-light">units..</sup>
 				<sub>{{ i.price.units }}</sub>
 		</li>
@@ -113,6 +115,8 @@
 	    {% endif %}
 	    <a class="btn btn-outline-primary btn-sm" href="/purchases/order/{{ i.id }}">order</a>
 	</div>
+
+	{% include "comments" %}
 
 </div>
 

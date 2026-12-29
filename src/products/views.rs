@@ -28,8 +28,9 @@ pub async fn user_products(pool: PgPool, user_id: i32) -> Result<Vec<Products>, 
             price: i.get(7),
             img: i.get(8),
             completed: i.get(9),
-            created_at: i.get(10),
-            updated_at: i.get(11),
+            comments: i.get(10),
+            created_at: i.get(11),
+            updated_at: i.get(12),
         })
     });
     Ok(r)
@@ -58,8 +59,9 @@ pub async fn all_products(pool: PgPool) -> Result<Vec<Products>, Option<String>>
             price: i.get(7),
             img: i.get(8),
             completed: i.get(9),
-            created_at: i.get(10),
-            updated_at: i.get(11),
+            comments: i.get(10),
+            created_at: i.get(11),
+            updated_at: i.get(12),
         })
     });
     Ok(r)
@@ -88,8 +90,9 @@ pub async fn id_products(pool: PgPool, id: i32) -> Result<Products, Option<Strin
         price: i.get(7),
         img: i.get(8),
         completed: i.get(9),
-        created_at: i.get(10),
-        updated_at: i.get(11),
+        comments: i.get(10),
+        created_at: i.get(11),
+        updated_at: i.get(12),
     };
     Ok(r)
 }
@@ -146,8 +149,9 @@ pub async fn i_categories(
             price: i.get(7),
             img: i.get(8),
             completed: i.get(9),
-            created_at: i.get(10),
-            updated_at: i.get(11),
+            comments: i.get(10),
+            created_at: i.get(11),
+            updated_at: i.get(12),
         })
     });
     Ok(r)
@@ -178,8 +182,9 @@ pub async fn i_cts(pool: PgPool, i: Option<Vec<String>>) -> Result<Vec<Products>
             price: i.get(7),
             img: i.get(8),
             completed: i.get(9),
-            created_at: i.get(10),
-            updated_at: i.get(11),
+            comments: i.get(10),
+            created_at: i.get(11),
+            updated_at: i.get(12),
         })
     });
     Ok(r)

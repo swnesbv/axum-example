@@ -26,8 +26,16 @@ pub fn rt(state: Arc<AuthRedis>) -> Router {
             get(comments::handlers::get_update_cmt).post(comments::handlers::post_update_cmt),
         )
         .route(
+            "/update-cmt/products/{name_id}/cmt/{cid}",
+            get(comments::handlers_id::get_update_id_cmt).post(comments::handlers_id::post_update_cmt),
+        )
+        .route(
             "/del-cmt/user/{name}/cmt/{cid}",
             get(comments::handlers::get_cmt_del).post(comments::handlers::post_cmt_del),
+        )
+        .route(
+            "/del-cmt/products/{name_id}/cmt/{cid}",
+            get(comments::handlers_id::get_cmt_del).post(comments::handlers_id::post_cmt_del),
         )
         .route(
             "/creat-cmtjson/{to_id}",

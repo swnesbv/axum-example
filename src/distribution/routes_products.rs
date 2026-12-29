@@ -10,6 +10,7 @@ pub fn templates() -> Vec<(&'static str, &'static str)> {
             include_str!("../../tps/element/slider_products.html"),
         ),
         ("all_products", include_str!("../../tps/products/all.html")),
+        ("user_products", include_str!("../../tps/products/user_products.html")),
         (
             "creat_products",
             include_str!("../../tps/products/creat.html"),
@@ -39,13 +40,16 @@ pub fn rt(state: Arc<AuthRedis>) -> Router {
                     get(products::creat::get_creat).post(products::creat::post_creat),
                 )
                 .route("/all", get(products::handlers::get_all))
+                .route("/user-products", get(products::handlers::get_user_products))
                 .route(
                     "/select",
                     get(products::handlers::get_select).post(products::handlers::post_select),
                 )
                 .route("/categories/{i}", get(products::handlers::get_categories))
                 .route("/cts/{i}", get(products::handlers::get_cts))
-                .route("/detail/{id}", get(products::handlers::get_detail)),
+                .route(
+                    "/detail/{id}", get(products::handlers::get_detail).post(products::handlers::post_creat_cmt_products)
+                    ),
         )
         .with_state(state)
 }

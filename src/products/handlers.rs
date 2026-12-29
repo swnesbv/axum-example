@@ -1,6 +1,7 @@
 use axum::{
     Extension,
-    extract::{Path, State},
+    extract::{Form, OriginalUri, Path, State},
+    http::header::HeaderMap,
     response::{Html, IntoResponse, Redirect, Response},
 };
 use chrono::Utc;
@@ -10,9 +11,12 @@ use tera::{Context, Tera};
 use crate::{
     auth::models::AuthRedis,
     common::Templates,
+    comments::views_id::{insert_comment, len_cmt, i_comments},
+    comments::models_id::FormComment,
+    photo::repository::add_msg,
     products::models::{FormSelect, ProductsSlider},
     products::repository::slider_products,
-    products::views::{all_products, form_on_off, i_categories, i_cts, id_products},
+    products::views::{all_products, user_products, form_on_off, i_categories, i_cts, id_products},
 };
 
 fn render(t: &Tera, name: &str, ctx: &Context) -> Html<String> {
@@ -42,6 +46,31 @@ pub async fn get_all(
     render(&templates, "all_products", &c).into_response()
 }
 
+pub async fn get_user_products(
+    headers: HeaderMap,
+    State(i): State<Arc<AuthRedis>>,
+    Extension(templates): Extension<Templates>,
+) -> Response {
+    let t = match i.ctx(headers).await {
+        Ok(Some(t)) => t,
+        // нет сессии / нет токена -> на логин
+        Ok(None) | Err(None) => return Redirect::to("/account/login").into_response(),
+        // ошибка с сообщением -> страница ошибки
+        Err(Some(e)) => return err_page(&templates, "user_products", &e).into_response(),
+    };
+
+    let all = match user_products(i.pool.clone(), t.id).await {
+        Ok(v) => v,
+        Err(e) => {
+            return err_page(&templates, "user_products", &e.unwrap_or_default()).into_response();
+        }
+    };
+
+    let mut c = Context::new();
+    c.insert("all", &all);
+    render(&templates, "user_products", &c).into_response()
+}
+
 pub async fn get_detail(
     Path(id): Path<String>,
     State(i): State<Arc<AuthRedis>>,
@@ -56,7 +85,6 @@ pub async fn get_detail(
             return err_page(&templates, "detail_products", &e.unwrap_or_default()).into_response();
         }
     };
-    // FIX: слайдер опционален — без паники, если его нет
     let s = slider_products(i.pool.clone(), number)
         .await
         .unwrap_or(ProductsSlider {
@@ -70,11 +98,58 @@ pub async fn get_detail(
             created_at: Utc::now(),
             updated_at: None,
         });
+    let n = len_cmt(i.pool.clone(), &number, "products").await.unwrap_or(0);
+    let cmt = i_comments(i.pool.clone(), &number, "products")
+        .await
+        .unwrap_or(None);
+
     let mut c = Context::new();
     c.insert("i", &p);
     c.insert("s", &s);
+    c.insert("len_cmt", &n);
+    c.insert("cmt", &cmt);
+    c.insert("number", &number);
     render(&templates, "detail_products", &c).into_response()
 }
+pub async fn post_creat_cmt_products(
+    headers: HeaderMap,
+    Path(id): Path<String>,
+    State(i): State<Arc<AuthRedis>>,
+    OriginalUri(original_uri): OriginalUri,
+    Form(f): Form<FormComment>,
+) -> impl IntoResponse {
+
+    let number = id.parse::<i32>().unwrap_or(0);
+
+    let t = match i.ctx(headers).await {
+        Ok(Some(expr)) => expr,
+        Ok(None) | Err(None) => return Err(Redirect::to("/account/login").into_response()),
+        Err(Some(err)) => {
+            return Err(add_msg(
+                err.to_string(),
+                "danger".to_string(),
+                "/account/login".to_string(),
+            )
+            .await);
+        }
+    };
+
+    let result = insert_comment(i.pool.clone(), t.id, t.email, number, f, "products").await;
+    match result {
+        Ok(expr) => expr,
+        Err(None) => return Err(Redirect::to("/account/login").into_response()),
+        Err(Some(err)) => {
+            return Err(add_msg(
+                "insert comment..! ".to_string() + &err.to_string(),
+                "danger".to_string(),
+                "/account/login".to_string(),
+            )
+            .await);
+        }
+    };
+    Ok(Redirect::to(original_uri.path()).into_response())
+}
+
 
 pub async fn get_select(Extension(templates): Extension<Templates>) -> impl IntoResponse {
     render(&templates, "select_products", &Context::new())

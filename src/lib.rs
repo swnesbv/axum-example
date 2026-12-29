@@ -86,9 +86,13 @@ pub mod comments {
     pub mod creat_dict;
     pub mod dict;
     pub mod handlers;
+    pub mod handlers_id;
     pub mod models;
+    pub mod models_id;
     pub mod repository;
+    pub mod repository_id;
     pub mod views;
+    pub mod views_id;
 }
 pub mod products {
     pub mod creat;

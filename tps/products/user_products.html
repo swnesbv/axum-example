@@ -1,0 +1,128 @@
+{% extends "base" %}
+{% block title %} user products {% endblock title %}
+{% block content %}
+
+<h1 class="container lead my-3">user products</h1>
+
+{% for i in all %}
+<div class="card mb-2">
+<div class="card-body">
+
+	<ul class="list-group list-group-flush">
+		{% include "completed" %}
+		<li class="list-group-item">
+			<sup class="badge text-bg-light">id</sup>
+				{{ i.id }}
+		<sup class="badge text-bg-light">owner</sup>
+			{{ i.user_id }}
+		</li>
+
+		{% if i.categories %}
+		<li class="list-group-item">
+		<sup class="badge text-bg-light">categories</sup>
+		{% for c in i.categories %}
+			{{ c }}
+		{% endfor %}
+		</li>
+		{% endif %}
+
+		{% if i.cts %}
+		<li class="list-group-item">
+		<sup class="badge text-bg-light">cts</sup>
+		<a class="btn btn-outline-primary btn-sm me-2" href="/products/cts/{% for c in i.cts %}{{ c }},{% endfor %}">
+				{% for c in i.cts %}
+				<sup class="me-2">{{ c }}</sup>
+				{% endfor %}
+		</a>
+		</li>
+		{% endif %}
+	</ul>
+
+	{% if i.amount %}
+	<sup>amount</sup>
+	<ul class="list-group list-group-horizontal">
+		{% if i.amount.container %}
+		<li class="list-group-item">
+			<sup class="badge text-bg-light">container</sup>
+				<sub>{{ i.amount.container }}</sub>
+		</li>
+		{% endif %}
+		{% if i.amount.boxes %}
+		<li class="list-group-item">
+			<sup class="badge text-bg-light">boxes</sup>
+				<sub>{{ i.amount.boxes }}</sub>
+		</li>
+		{% endif %}
+		{% if i.amount.carton %}
+		<li class="list-group-item">
+			<sup class="badge text-bg-light">carton</sup>
+				<sub>{{ i.amount.carton }}</sub>
+		</li>
+		{% endif %}
+		{% if i.amount.units %}
+		<li class="list-group-item">
+			<sup class="badge text-bg-light">units</sup>
+				<sub>{{ i.amount.units }}</sub>
+		</li>
+		{% endif %}
+	</ul>
+	{% endif %}
+
+	{% if i.price %}
+	<sup>price</sup>
+	<ul class="list-group list-group-horizontal">
+		{% if i.price.container %}
+		<li class="list-group-item">
+			<sup class="badge text-bg-light">container</sup>
+				<sub>{{ i.price.container }}</sub>
+		</li>
+		{% endif %}
+		{% if i.price.boxes %}
+		<li class="list-group-item">
+			<sup class="badge text-bg-light">boxes</sup>
+				<sub>{{ i.price.boxes }}</sub>
+		</li>
+		{% endif %}
+		{% if i.price.carton %}
+		<li class="list-group-item">
+			<sup class="badge text-bg-light">carton</sup>
+				<sub>{{ i.price.carton }}</sub>
+		</li>
+		{% endif %}
+		{% if i.price.units %}
+		<li class="list-group-item">
+			<sup class="badge text-bg-light">units</sup>
+				<sub>{{ i.price.units }}</sub>
+		</li>
+		{% endif %}
+	</ul>
+	{% endif %}
+
+	{% if i.comments %}
+		<sup>comments</sup>
+		<ul class="list-group list-group-horizontal">
+			{% for c in i.comments %}
+			<li class="list-group-item">
+				<sub>{{ c }}</sub>
+			</li>
+			{% endfor %}
+		</ul>
+	{% endif %}
+
+
+	{% include "created_updated" %}
+</div>
+
+<div class="card-footer">
+<a class="btn btn-outline-primary btn-sm me-2" href="/products/detail/{{ i.id }}">
+	details
+</a>
+<a class="btn btn-outline-primary btn-sm" href="/purchases/order/{{ i.id }}">
+	order
+</a>
+</div>
+
+</div>
+
+{% endfor %}
+{% endblock content %}

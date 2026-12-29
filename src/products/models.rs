@@ -1,7 +1,31 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
+// use crate::{
+//     comments::models::{VecCmt},
+// };
+
 
 use crate::util::dt;
+
+#[derive(Debug, Deserialize, Serialize)]
+pub struct Products {
+    pub id: i32,
+    pub user_id: i32,
+    pub title: String,
+    pub description: Option<String>,
+    pub categories: Option<Vec<String>>,
+    pub cts: Option<Vec<String>>,
+    pub amount: Option<serde_json::Value>,
+    pub price: Option<serde_json::Value>,
+    pub img: Option<String>,
+    pub completed: bool,
+    pub comments: Option<Vec<Value>>,
+    #[serde(with = "dt")]
+    pub created_at: DateTime<Utc>,
+    #[serde(with = "dt::option", default)]
+    pub updated_at: Option<DateTime<Utc>>,
+}
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct ProductsSlider {
@@ -32,24 +56,6 @@ pub struct AmountPrice {
     pub boxes: Option<i32>,
     pub carton: Option<i32>,
     pub units: Option<i32>,
-}
-
-#[derive(Debug, Deserialize, Serialize)]
-pub struct Products {
-    pub id: i32,
-    pub user_id: i32,
-    pub title: String,
-    pub description: Option<String>,
-    pub categories: Option<Vec<String>>,
-    pub cts: Option<Vec<String>>,
-    pub amount: Option<serde_json::Value>,
-    pub price: Option<serde_json::Value>,
-    pub img: Option<String>,
-    pub completed: bool,
-	#[serde(with = "dt")]
-	pub created_at: DateTime<Utc>,
-	#[serde(with = "dt::option", default)]
-	pub updated_at: Option<DateTime<Utc>>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
