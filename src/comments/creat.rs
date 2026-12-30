@@ -1,88 +1,84 @@
+//! Единое создание комментария в массиве `comments` любой таблицы.
+//! post_creat_cmt — универсальный вход ({tab} из URL);
+//! post_creat_cmt_user — вход со страницы профиля (/account/user/{name}),
+//! где таблица задана самой страницей; логика — общая.
+
 use axum::{
-    extract::{Form, OriginalUri, State},
+    extract::{Form, OriginalUri, Path, State},
     http::header::HeaderMap,
-    response::{IntoResponse, Redirect},
+    response::{IntoResponse, Redirect, Response},
 };
 use std::sync::Arc;
 
 use crate::{
-    auth::models::AuthRedis, comments::models::FormComment, comments::views::insert_comment,
+    auth::models::{AuToken, AuthRedis},
+    comments::handlers::auth_msg,
+    comments::models::FormComment,
+    comments::views::{self, Key, tab_name},
     photo::repository::add_msg,
 };
 
+/// Общий сценарий: вставка через единое ядро + одинаковая обработка ошибок.
+async fn creat(
+    i: &AuthRedis,
+    t: &AuToken,
+    key: Key<'_>,
+    f: FormComment,
+    tab: &str,
+) -> Result<(), Response> {
+    match views::insert_comment_key(i.pool.clone(), t.id, t.email.clone(), key, f, tab).await {
+        Ok(_) => Ok(()),
+        Err(e) => {
+            Err(add_msg(
+                e.unwrap_or_else(|| "db error".into()),
+                "danger".into(),
+                "/account/login".into(),
+            )
+            .await)
+        }
+    }
+}
+
+/// Универсальный вход: /creat-cmt/{tab}. Владелец записи — username для users,
+/// числовой id записи (f.to_id) для остальных таблиц.
+pub async fn post_creat_cmt(
+    headers: HeaderMap,
+    Path(tab): Path<String>,
+    State(i): State<Arc<AuthRedis>>,
+    OriginalUri(original_uri): OriginalUri,
+    Form(f): Form<FormComment>,
+) -> Response {
+    let t = match auth_msg(&i, headers).await {
+        Ok(t) => t,
+        Err(r) => return r,
+    };
+    let Some(tab) = tab_name(&tab) else {
+        return add_msg("bad table".into(), "danger".into(), "/account/login".into()).await;
+    };
+    let key = if tab == "users" {
+        Key::Name(&t.username)
+    } else {
+        Key::Id(f.to_id.unwrap_or_default())
+    };
+    if let Err(r) = creat(&i, &t, key, f, tab).await {
+        return r;
+    }
+    Redirect::to(original_uri.path()).into_response()
+}
+
+/// Вход со страницы профиля (маршрут /account/user/{name} из routes_account).
 pub async fn post_creat_cmt_user(
     headers: HeaderMap,
     State(i): State<Arc<AuthRedis>>,
     OriginalUri(original_uri): OriginalUri,
     Form(f): Form<FormComment>,
-) -> impl IntoResponse {
-    let t = match i.ctx(headers).await {
-        Ok(Some(expr)) => expr,
-        Ok(None) | Err(None) => return Err(Redirect::to("/account/login").into_response()),
-        Err(Some(err)) => {
-            return Err(add_msg(
-                err.to_string(),
-                "danger".to_string(),
-                "/account/login".to_string(),
-            )
-            .await);
-        }
+) -> Response {
+    let t = match auth_msg(&i, headers).await {
+        Ok(t) => t,
+        Err(r) => return r,
     };
-
-    let result = insert_comment(i.pool.clone(), t.id, t.email, t.username, f, "users").await;
-    match result {
-        Ok(expr) => expr,
-        Err(None) => return Err(Redirect::to("/account/login").into_response()),
-        Err(Some(err)) => {
-            return Err(add_msg(
-                "insert comment..! ".to_string() + &err.to_string(),
-                "danger".to_string(),
-                "/account/login".to_string(),
-            )
-            .await);
-        }
-    };
-
-    Ok(Redirect::to(original_uri.path()).into_response())
+    if let Err(r) = creat(&i, &t, Key::Name(&t.username), f, "users").await {
+        return r;
+    }
+    Redirect::to(original_uri.path()).into_response()
 }
-
-/*pub async fn post_creat_cmt_provision(
-    headers: HeaderMap,
-    State(i): State<Arc<AuthRedis>>,
-    OriginalUri(original_uri): OriginalUri,
-    Form(f): Form<FormComment>,
-) -> impl IntoResponse {
-
-    let t = match i.ctx(headers).await {
-        Ok(Some(expr)) => expr,
-        Ok(None) | Err(None) => return Err(Redirect::to("/account/login").into_response()),
-        Err(Some(err)) => {
-            return Err(
-                    add_msg(
-                        err.to_string(),
-                        "danger".to_string(),
-                        "/account/login".to_string(),
-                ).await
-            )
-        }
-    };
-
-    let result = insert_cmt(
-        f, i.pool.clone(), t.id, t.email, t.username, "provision_d"
-    ).await;
-    match result {
-        Ok(expr) => expr,
-        Err(None) => return Err(Redirect::to("/account/login").into_response()),
-        Err(Some(err)) => {
-            return Err(
-                    add_msg(
-                        "insert comment..! ".to_string() + &err.to_string(),
-                        "danger".to_string(),
-                        "/account/login".to_string(),
-                ).await
-            )
-        }
-    };
-
-    Ok(Redirect::to(original_uri.path()).into_response())
-}*/

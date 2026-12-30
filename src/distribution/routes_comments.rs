@@ -1,4 +1,12 @@
-use axum::{Router, routing::get};
+//! Единые маршруты комментариев: таблица — сегмент {tab} (например "user",
+//! "products", "provision_d", ...), ключ записи — {key}/{name_id}/{to_id}.
+//! Старые ссылки шаблонов (/update-cmt/user/..., /update-cmt/products/...,
+//! /update-cmtjson/user/...) продолжают работать: {tab} принимает и "user".
+
+use axum::{
+    Router,
+    routing::{get, post},
+};
 use std::sync::Arc;
 
 use crate::{auth::models::AuthRedis, comments};
@@ -21,46 +29,55 @@ pub fn templates() -> Vec<(&'static str, &'static str)> {
 
 pub fn rt(state: Arc<AuthRedis>) -> Router {
     Router::new()
+        // Массив comments: единые обработчики для всех таблиц.
         .route(
-            "/update-cmt/user/{name}/cmt/{cid}",
+            "/update-cmt/{tab}/{key}/cmt/{cid}",
             get(comments::handlers::get_update_cmt).post(comments::handlers::post_update_cmt),
         )
         .route(
-            "/update-cmt/products/{name_id}/cmt/{cid}",
-            get(comments::handlers_id::get_update_id_cmt).post(comments::handlers_id::post_update_cmt),
-        )
-        .route(
-            "/del-cmt/user/{name}/cmt/{cid}",
+            "/del-cmt/{tab}/{key}/cmt/{cid}",
             get(comments::handlers::get_cmt_del).post(comments::handlers::post_cmt_del),
         )
+        // Числовой вход (строгий i32) — то же ядро, любые таблицы.
         .route(
-            "/del-cmt/products/{name_id}/cmt/{cid}",
-            get(comments::handlers_id::get_cmt_del).post(comments::handlers_id::post_cmt_del),
+            "/update-cmt-id/{tab}/{name_id}/cmt/{cid}",
+            get(comments::handlers_id::get_update_id_cmt)
+                .post(comments::handlers_id::post_update_cmt),
         )
         .route(
-            "/creat-cmtjson/{to_id}",
+            "/del-cmt-id/{tab}/{name_id}/cmt/{cid}",
+            get(comments::handlers_id::get_cmt_del).post(comments::handlers_id::post_cmt_del),
+        )
+        // Создание комментария в массиве comments любой таблицы.
+        .route("/creat-cmt/{tab}", post(comments::creat::post_creat_cmt))
+        // Хранилище cmtjson.
+        .route(
+            "/creat-cmtjson/{tab}/{to_id}",
             get(comments::creat_cmtjson::get_creat_cmt)
                 .post(comments::creat_cmtjson::post_creat_cmt),
         )
         .route(
-            "/update-cmtjson/user/{to_id}/cmt/{cid}",
+            "/update-cmtjson/{tab}/{to_id}/cmt/{cid}",
             get(comments::creat_cmtjson::get_update_cmt)
                 .post(comments::creat_cmtjson::post_update_cmt),
         )
         .route(
-            "/del-cmtjson/user/{to_id}/cmt/{cid}",
-            get(comments::creat_cmtjson::get_cmt_del).post(comments::creat_cmtjson::post_cmt_del),
+            "/del-cmtjson/{tab}/{to_id}/cmt/{cid}",
+            get(comments::creat_cmtjson::get_cmt_del)
+                .post(comments::creat_cmtjson::post_cmt_del),
         )
+        // Хранилище dict.
         .route(
-            "/creat-dict/{to_id}",
+            "/creat-dict/{tab}/{to_id}",
             get(comments::creat_dict::get_creat_cmt).post(comments::creat_dict::post_creat_cmt),
         )
         .route(
-            "/update-dict/user/{to_id}/cmt/{cid}",
-            get(comments::creat_dict::get_update_cmt).post(comments::creat_dict::post_update_cmt),
+            "/update-dict/{tab}/{to_id}/cmt/{cid}",
+            get(comments::creat_dict::get_update_cmt)
+                .post(comments::creat_dict::post_update_cmt),
         )
         .route(
-            "/del-dict/user/{to_id}/cmt/{cid}",
+            "/del-dict/{tab}/{to_id}/cmt/{cid}",
             get(comments::creat_dict::get_cmt_del).post(comments::creat_dict::post_cmt_del),
         )
         .with_state(state)
