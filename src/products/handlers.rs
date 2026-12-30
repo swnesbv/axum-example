@@ -72,10 +72,20 @@ pub async fn get_user_products(
 }
 
 pub async fn get_detail(
+    headers: HeaderMap,
     Path(id): Path<String>,
     State(i): State<Arc<AuthRedis>>,
     Extension(templates): Extension<Templates>,
 ) -> Response {
+
+    let t = match i.ctx(headers).await {
+        Ok(Some(t)) => t,
+        // нет сессии / нет токена -> на логин
+        Ok(None) | Err(None) => return Redirect::to("/account/login").into_response(),
+        // ошибка с сообщением -> страница ошибки
+        Err(Some(e)) => return err_page(&templates, "detail_products", &e).into_response(),
+    };
+
     let Ok(number) = id.parse::<i32>() else {
         return err_page(&templates, "detail_products", "bad id").into_response();
     };
@@ -104,6 +114,7 @@ pub async fn get_detail(
         .unwrap_or(None);
 
     let mut c = Context::new();
+    c.insert("t", &t);
     c.insert("i", &p);
     c.insert("s", &s);
     c.insert("len_cmt", &n);
