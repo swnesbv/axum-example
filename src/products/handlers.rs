@@ -12,7 +12,7 @@ use crate::{
     auth::models::AuthRedis,
     common::Templates,
     comments::views_id::{insert_comment, len_cmt, i_comments},
-    comments::models_id::FormComment,
+    comments::models::FormComment,
     photo::repository::add_msg,
     products::models::{FormSelect, ProductsSlider},
     products::repository::slider_products,
@@ -179,7 +179,7 @@ pub async fn get_categories(
     State(i): State<Arc<AuthRedis>>,
     Extension(templates): Extension<Templates>,
 ) -> Response {
-    // FIX: безопасный парсинг JSON +补齐 до 4 элементов
+
     let arr: Vec<String> = serde_json::from_str::<Vec<Option<String>>>(&p)
         .unwrap_or_default()
         .into_iter()

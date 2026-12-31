@@ -1,7 +1,10 @@
 use axum::{Router, routing::get};
 use std::sync::Arc;
 
-use crate::{auth::models::AuthRedis, schedule};
+use crate::{
+    auth::models::AuthRedis, schedule
+
+};
 
 pub fn templates() -> Vec<(&'static str, &'static str)> {
     vec![
@@ -27,8 +30,12 @@ pub fn templates() -> Vec<(&'static str, &'static str)> {
         ),
         (
             "detail_schedule",
-            include_str!("../../tps/schedule/detail_hours.html"),
+            include_str!("../../tps/schedule/detail_schedule.html"),
         ),
+        (
+            "cmt_dict",
+            include_str!("../../tps/element/cmt_dict.html"),
+        )
     ]
 }
 pub fn rt(state: Arc<AuthRedis>) -> Router {
@@ -42,7 +49,7 @@ pub fn rt(state: Arc<AuthRedis>) -> Router {
                 )
                 .route("/all-sch", get(schedule::handlers::get_all_sch))
                 .route("/all-recording", get(schedule::handlers::get_all_recording))
-                .route("/detail/{id}", get(schedule::handlers::get_detail))
+                .route("/detail/{id}", get(schedule::handlers::get_detail).post(schedule::handlers::post_creat_cmt))
                 .route(
                     "/select",
                     get(schedule::handlers::get_select).post(schedule::handlers::post_select),

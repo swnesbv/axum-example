@@ -1,7 +1,12 @@
 {% extends "base" %}
 {% block title %} schedule detail {% endblock title %}
+
 {% block content %}
-<h1 class="lead my-3">detail schedule.. {% if i %}{{ i.title }}{% endif %}</h1>
+
+<h1 class="lead my-3">
+    detail schedule.. {% if i %}{{ i.title }}{% endif %}
+</h1>
+
 {% if i %}
 <div class="card">
     <div class="card-header">
@@ -26,5 +31,8 @@
         <a class="btn btn-outline-primary btn-sm" href="/schedule/places">select places</a>
     </div>
 </div>
+
+{% include "cmt_dict" %}
+
 {% endif %}
 {% endblock content %}

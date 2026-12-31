@@ -88,7 +88,6 @@ pub mod comments {
     pub mod handlers;
     pub mod handlers_id;
     pub mod models;
-    pub mod models_id;
     pub mod repository;
     pub mod repository_id;
     pub mod views;

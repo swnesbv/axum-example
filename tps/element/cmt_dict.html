@@ -1,0 +1,73 @@
+<h3 class="lead mx-2">comments.. <span class="">in total.. {{ len_cmt }}</span></h3>
+<div class="card">
+    <form class="card" method="POST">
+        <input type="hidden" name="to_id" value="{{ i.id }}" />
+        <input type="hidden" name="len_cmt" value="{{ len_cmt }}" />
+        <div class="card-body">
+            <input class="form-control" type="text" name="msg" />
+        </div>
+        <div class="card-footer action-buttons">
+            <input type="submit" value="submit" class="btn btn-sm btn-outline-primary mt-2">
+        </div>
+    </form>
+
+    {% if cmt %}
+    {% for c in cmt.comments %}
+    <div class="card-body">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+                <sup class="shadow badge text-bg-light ms-2">id..</sup><sub>{{ c.id }}</sub>
+
+                {% if c.name %}
+                <span class="float-end">
+                    <sup class="shadow badge text-bg-light ms-2">name..</sup>
+                    <sub>{{ c.name }}</sub>
+                </span>
+                <span class="float-end">
+                    <sup class="shadow badge text-bg-light ms-2">name email..</sup>
+                    <sub>{{ c.email }}</sub>
+                </span>
+                {% endif %}
+
+                {% if c.name_id %}
+                <span class="float-end">
+                    <sup class="shadow badge text-bg-light ms-2">name id..</sup>
+                    <sub>{{ c.name_id }}</sub>
+                </span>
+                <span class="float-end">
+                    <sup class="shadow badge text-bg-light ms-2">name email..</sup>
+                    <sub>{{ c.email }}</sub>
+                </span>
+                {% endif %}
+
+                <p class="m-0">{{ c.msg }}</p>
+            </li>
+            <li class="list-group-item">
+                <sup class="badge text-bg-light ms-2">created..</sup>
+                <time><sub>{{ c.created_at }}</sub></time>
+                {% if c.updated_at %}
+                <sup class="shadow badge text-bg-light ms-2">updated..</sup>
+                <time><sub>{{ c.updated_at }}</sub></time>
+                {% endif %}
+            </li>
+        </ul>
+    </div>
+    {% if name %}
+    {% if c.user_id == t.id %}
+    <div class="card-footer">
+        <a class="btn btn-outline-primary btn-sm me-2" href="/update-cmt/user/{{ name }}/cmt/{{ c.id }}">update</a>
+        <a class="btn btn-outline-danger btn-sm" href="/del-cmt/user/{{ name }}/cmt/{{ c.id }}">del</a>
+    </div>
+    {% endif %}
+    {% endif %}
+    {% if number %}
+    {% if c.user_id == t.id %}
+    <div class="card-footer">
+        <a class="btn btn-outline-primary btn-sm me-2" href="/update-cmt/products/{{ number }}/cmt/{{ c.id }}">update</a>
+        <a class="btn btn-outline-danger btn-sm" href="/del-cmt/products/{{ number }}/cmt/{{ c.id }}">del</a>
+    </div>
+    {% endif %}
+    {% endif %}
+    {% endfor %}
+    {% endif %}
+</div>

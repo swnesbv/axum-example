@@ -75,6 +75,58 @@ pub async fn creat_cmt(
     let tx = pg.transaction().await.map_err(|e| Some(e.to_string()))?;
     let row = tx
         .query_one(
+            &format!("SELECT COALESCE(comments,'{{}}'::jsonb) FROM {tab} WHERE id=$1 FOR UPDATE"),
+            &[&to_id],
+        )
+        .await
+        .map_err(|e| Some(e.to_string()))?;
+    let dict: Value = row.get(0);
+    let next = dict
+        .as_object()
+        .map(|m| m.keys().filter_map(|k| k.parse::<i32>().ok()).max().unwrap_or(0) + 1)
+        .unwrap_or(1);
+    let cmt = JsCmt {
+        id: next,
+        to_id,
+        user_id,
+        tab_id: to_id,
+        email,
+        name,
+        msg: f.msg,
+        completed: false,
+        created_at: Utc::now(),
+        updated_at: None,
+    };
+    let val = json!({ next.to_string(): cmt });
+    let r = tx
+        .execute(
+            &format!("UPDATE {tab} SET comments=COALESCE(comments,'{{}}'::jsonb) || $1 WHERE id=$2"),
+            &[&val, &to_id],
+        )
+        .await
+        .map_err(|e| Some(e.to_string()))?;
+    tx.commit().await.map_err(|e| Some(e.to_string()))?;
+    Ok(r)
+}
+
+
+/// Добавить комментарий; ключ и id = max(ключ)+1. Транзакция + FOR UPDATE.
+pub async fn creat_cmt_dict(
+    pool: PgPool,
+    to_id: i32,
+    user_id: i32,
+    email: String,
+    name: String,
+    f: FormJson,
+    tab: &str,
+) -> Result<u64, Option<String>> {
+    if !tab_ok(tab) {
+        return Err(Some("bad table".into()));
+    }
+    let mut pg = pool.get().await.map_err(|e| Some(e.to_string()))?;
+    let tx = pg.transaction().await.map_err(|e| Some(e.to_string()))?;
+    let row = tx
+        .query_one(
             &format!("SELECT COALESCE(dict,'{{}}'::jsonb) FROM {tab} WHERE id=$1 FOR UPDATE"),
             &[&to_id],
         )

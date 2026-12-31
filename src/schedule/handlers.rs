@@ -1,6 +1,6 @@
 use axum::{
     Extension,
-    extract::{Form, Path, State},
+    extract::{Form, OriginalUri, Path, State},
     http::header::HeaderMap,
     response::{Html, IntoResponse, Redirect, Response},
 };
@@ -10,6 +10,11 @@ use tera::{Context, Tera};
 use crate::{
     auth::models::AuthRedis,
     common::Templates,
+    comments::models::FormJson,
+    comments::dict::creat_cmt,
+    comments::handlers::auth_msg,
+    comments::views_id::{len_cmt, i_comments},
+    photo::repository::add_msg,
     schedule::models::{FormPlaces, FormSelect, Tickets},
     schedule::views::{all_rec, all_sch, details, details_sch, places_select, sch_select},
 };
@@ -40,6 +45,7 @@ pub async fn get_all_sch(
     c.insert("all", &all);
     render(&templates, "all_schedule", &c).into_response()
 }
+
 pub async fn get_all_recording(
     State(i): State<Arc<AuthRedis>>,
     Extension(templates): Extension<Templates>,
@@ -54,6 +60,7 @@ pub async fn get_all_recording(
     c.insert("all", &all);
     render(&templates, "all_recording", &c).into_response()
 }
+
 pub async fn get_select(
     headers: HeaderMap,
     State(i): State<Arc<AuthRedis>>,
@@ -74,7 +81,6 @@ pub async fn get_select(
     c.insert("t", &t);
     render(&templates, "select_schedule", &c).into_response()
 }
-
 pub async fn post_select(
     headers: HeaderMap,
     State(i): State<Arc<AuthRedis>>,
@@ -130,10 +136,20 @@ pub async fn post_select(
 }
 
 pub async fn get_detail(
+    headers: HeaderMap,
     Path(id): Path<String>,
     State(i): State<Arc<AuthRedis>>,
     Extension(templates): Extension<Templates>,
 ) -> Response {
+
+    let t = match i.ctx(headers).await {
+        Ok(Some(t)) => t,
+        // нет сессии / нет токена -> на логин
+        Ok(None) | Err(None) => return Redirect::to("/account/login").into_response(),
+        // ошибка с сообщением -> страница ошибки
+        Err(Some(e)) => return err_page(&templates, "detail_schedule", &e).into_response(),
+    };
+
     let Ok(number) = id.parse::<i32>() else {
         return err_page(&templates, "detail_schedule", "bad id").into_response();
     };
@@ -143,10 +159,45 @@ pub async fn get_detail(
             return err_page(&templates, "detail_schedule", &e.unwrap_or_default()).into_response();
         }
     };
+
+    let n = len_cmt(i.pool.clone(), &number, "schedule").await.unwrap_or(0);
+    let cmt = i_comments(i.pool.clone(), &number, "schedule")
+        .await
+        .unwrap_or(None);
+
     let mut c = Context::new();
+    c.insert("t", &t);
     c.insert("i", &d);
+    c.insert("cmt", &cmt);
+    c.insert("len_cmt", &n);
+    c.insert("number", &number);
     render(&templates, "detail_schedule", &c).into_response()
 }
+
+pub async fn post_creat_cmt(
+    headers: HeaderMap,
+    Path(id): Path<String>,
+    State(i): State<Arc<AuthRedis>>,
+    OriginalUri(original_uri): OriginalUri,
+    Form(f): Form<FormJson>,
+) -> Response {
+
+    let t = match auth_msg(&i, headers).await {
+        Ok(t) => t,
+        Err(r) => return r,
+    };
+    let number = id.parse::<i32>().unwrap_or(0);
+    if let Err(e) = creat_cmt(i.pool.clone(), number, t.id, t.email, t.username, f, "schedule").await {
+        return add_msg(
+            e.unwrap_or_else(|| "db error".into()),
+            "danger".into(),
+            original_uri.path().into(),
+        )
+        .await;
+    }
+    Redirect::to(original_uri.path()).into_response()
+}
+
 
 pub async fn get_places(
     headers: HeaderMap,
@@ -164,8 +215,8 @@ pub async fn get_places(
         }
     };
     let mut c = Context::new();
-    c.insert("all", &all);
     c.insert("t", &t);
+    c.insert("all", &all);
     render(&templates, "places_schedule", &c).into_response()
 }
 
