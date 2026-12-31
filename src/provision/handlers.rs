@@ -10,8 +10,7 @@ use tera::{Context, Tera};
 
 use crate::{
     auth::models::AuthRedis,
-    comments::models::FormComment,
-    comments::views::list_cmt,
+    comments::views::{Key, list_cmt},
     common::{Templates, parse_dt},
     provision::models::{Prd, Prh},
     provision::repository::{all_days, all_hours, details_prd, details_prh},
@@ -51,20 +50,17 @@ pub async fn get_detail_days(
             return err_page(&templates, "detail_days", &e.unwrap_or_default()).into_response();
         }
     };
-    // FIX (A5): len_cmt искал provision_d по username (такой колонки нет) -> всегда 0.
-    // Считаем из списка комментариев, который и так загружается по id.
-    let cmt = list_cmt(i.pool.clone(), number, "provision_d")
+    // Единый блок комментариев: ключ записи — числовой id.
+    let cmt = list_cmt(i.pool.clone(), "provision_d", Key::Id(number))
         .await
-        .ok()
-        .flatten();
-    let n = cmt.as_ref().map(|c| c.comments.len()).unwrap_or(0) as i32;
+        .unwrap_or_default();
     let mut ctx = Context::new();
-    ctx.insert("len_cmt", &n);
-    if let Some(c) = &cmt {
-        ctx.insert("cmt", c);
-    }
     ctx.insert("t", &t);
     ctx.insert("i", &d);
+    ctx.insert("tab", &"provision_d");
+    ctx.insert("key", &number.to_string());
+    ctx.insert("len_cmt", &cmt.len());
+    ctx.insert("cmt", &cmt);
     render(&templates, "detail_days", &ctx).into_response()
 }
 
@@ -150,20 +146,6 @@ pub async fn post_detail_days(
         return Redirect::to("/booking/all-booking").into_response();
     }
 
-    if f.comment.is_some() {
-        // FIX: to_id берём из пути (авторитетно), а не из скрытого поля формы
-        let pat = FormComment {
-            to_id: Some(number),
-            len_cmt: f.len_cmt,
-            comment: f.comment,
-        };
-        if let Err(e) = pat
-            .insert_cmt(i.pool.clone(), t.id, t.email, t.username, "provision_d")
-            .await
-        {
-            return err_page(&templates, "detail_days", &e.unwrap_or_default()).into_response();
-        }
-    }
     Redirect::to(original_uri.path()).into_response()
 }
 
@@ -186,19 +168,17 @@ pub async fn get_detail_hours(
             return err_page(&templates, "detail_hours", &e.unwrap_or_default()).into_response();
         }
     };
-    // FIX (A5): аналогично detail_days
-    let cmt = list_cmt(i.pool.clone(), number, "provision_h")
+    // Единый блок комментариев: ключ записи — числовой id.
+    let cmt = list_cmt(i.pool.clone(), "provision_h", Key::Id(number))
         .await
-        .ok()
-        .flatten();
-    let n = cmt.as_ref().map(|c| c.comments.len()).unwrap_or(0) as i32;
+        .unwrap_or_default();
     let mut ctx = Context::new();
-    ctx.insert("len_cmt", &n);
-    if let Some(c) = &cmt {
-        ctx.insert("cmt", c);
-    }
     ctx.insert("t", &t);
     ctx.insert("i", &d);
+    ctx.insert("tab", &"provision_d");
+    ctx.insert("key", &number.to_string());
+    ctx.insert("len_cmt", &cmt.len());
+    ctx.insert("cmt", &cmt);
     render(&templates, "detail_hours", &ctx).into_response()
 }
 
@@ -284,19 +264,6 @@ pub async fn post_detail_hours(
         return Redirect::to("/booking/all-booking").into_response();
     }
 
-    if f.comment.is_some() {
-        let pat = FormComment {
-            to_id: Some(number),
-            len_cmt: f.len_cmt,
-            comment: f.comment,
-        };
-        if let Err(e) = pat
-            .insert_cmt(i.pool.clone(), t.id, t.email, t.username, "provision_h")
-            .await
-        {
-            return err_page(&templates, "detail_hours", &e.unwrap_or_default()).into_response();
-        }
-    }
     Redirect::to(original_uri.path()).into_response()
 }
 

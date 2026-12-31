@@ -42,7 +42,7 @@ pub fn rt(state: Arc<AuthRedis>) -> Router {
                 )
                 .route("/all-sch", get(schedule::handlers::get_all_sch))
                 .route("/all-recording", get(schedule::handlers::get_all_recording))
-                .route("/detail/{id}", get(schedule::handlers::get_detail).post(schedule::handlers::post_creat_cmt))
+                .route("/detail/{id}", get(schedule::handlers::get_detail))
                 .route(
                     "/select",
                     get(schedule::handlers::get_select).post(schedule::handlers::post_select),

@@ -2,7 +2,7 @@ use axum::{Router, routing::get};
 use std::sync::Arc;
 
 use crate::{
-    auth::handlers, auth::models::AuthRedis, comments, import_export, profile, subscriptions,
+    auth::handlers, auth::models::AuthRedis, import_export, profile, subscriptions,
 };
 
 pub fn templates() -> Vec<(&'static str, &'static str)> {
@@ -34,10 +34,8 @@ pub fn rt(state: Arc<AuthRedis>) -> Router {
                     get(profile::handlers::users).post(subscriptions::creat::post_ssc_user),
                 )
                 .route("/who-is-who", get(profile::handlers::users))
-                .route(
-                    "/user/{name}",
-                    get(profile::handlers::user).post(comments::creat::post_creat_cmt_user),
-                )
+                // комментарии профиля — единый POST /cmt/users/{name}
+                .route("/user/{name}", get(profile::handlers::user))
                 .route(
                     "/signup",
                     get(profile::accreditation::get_signup)

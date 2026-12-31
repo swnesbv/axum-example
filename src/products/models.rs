@@ -1,12 +1,7 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
-// use crate::{
-//     comments::models::{VecCmt},
-// };
 
-
-use crate::util::dt;
+use crate::{comments::models::Cmt, util::dt};
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct Products {
@@ -20,7 +15,9 @@ pub struct Products {
     pub price: Option<serde_json::Value>,
     pub img: Option<String>,
     pub completed: bool,
-    pub comments: Option<Vec<Value>>,
+    /// Единая модель комментариев (колонка comments JSONB).
+    #[serde(default)]
+    pub comments: Vec<Cmt>,
     #[serde(with = "dt")]
     pub created_at: DateTime<Utc>,
     #[serde(with = "dt::option", default)]
@@ -36,10 +33,10 @@ pub struct ProductsSlider {
     pub description: Vec<String>,
     pub img: Vec<String>,
     pub completed: bool,
-	#[serde(with = "dt")]
-	pub created_at: DateTime<Utc>,
-	#[serde(with = "dt::option", default)]
-	pub updated_at: Option<DateTime<Utc>>,
+    #[serde(with = "dt")]
+    pub created_at: DateTime<Utc>,
+    #[serde(with = "dt::option", default)]
+    pub updated_at: Option<DateTime<Utc>>,
 }
 
 #[derive(Serialize)]

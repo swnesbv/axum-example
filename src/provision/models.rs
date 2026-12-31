@@ -13,9 +13,6 @@ pub struct Prd {
     pub description: Option<String>,
     pub s_dates: Option<String>,
     pub e_dates: Option<String>,
-    pub to_id: Option<i32>,
-    #[serde(default)]
-    pub len_cmt: i32,
     pub comment: Option<String>,
 }
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
@@ -24,9 +21,6 @@ pub struct Prh {
     pub description: Option<String>,
     pub s_hours: Option<String>,
     pub e_hours: Option<String>,
-    pub to_id: Option<i32>,
-    #[serde(default)]
-    pub len_cmt: i32,
     pub comment: Option<String>,
 }
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]

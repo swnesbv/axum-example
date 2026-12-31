@@ -47,9 +47,8 @@ pub fn rt(state: Arc<AuthRedis>) -> Router {
                 )
                 .route("/categories/{i}", get(products::handlers::get_categories))
                 .route("/cts/{i}", get(products::handlers::get_cts))
-                .route(
-                    "/detail/{id}", get(products::handlers::get_detail).post(products::handlers::post_creat_cmt)
-                    ),
+                // комментарии создаются единым POST /cmt/{tab}/{key}
+                .route("/detail/{id}", get(products::handlers::get_detail)),
         )
         .with_state(state)
 }

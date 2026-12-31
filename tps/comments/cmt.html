@@ -1,0 +1,10 @@
+{% extends "base" %}
+{% block title %} comments {% endblock title %}
+{% block content %}
+
+<h1 class="container lead my-2">comments.. {{ tab }} / {{ key }}</h1>
+<div class="container">
+    {% include "comments" %}
+</div>
+
+{% endblock content %}

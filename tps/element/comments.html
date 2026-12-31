@@ -1,11 +1,12 @@
-{% if number %}{% set rec = number %}{% else %}{% set rec = i.id %}{% endif %}
-<h3 class="lead mx-2">comments.. <span class="">in total.. {{ len_cmt }}</span></h3>
+{# Единый блок комментариев (хранилище comments JSONB).
+   Контекст: t (кто смотрит), tab (таблица), key (ключ записи), cmt, len_cmt.
+   Если key не передан — берётся i.id записи. #}
+{% if key %}{% set cmt_key = key %}{% else %}{% set cmt_key = i.id %}{% endif %}
+<h3 class="lead mx-2">comments.. <span>in total.. {{ len_cmt }}</span></h3>
 <div class="card">
-    <form class="card" method="POST">
-        <input type="hidden" name="to_id" value="{{ i.id }}" />
-        <input type="hidden" name="len_cmt" value="{{ len_cmt }}" />
+    <form class="card" method="POST" action="/cmt/{{ tab }}/{{ cmt_key }}">
         <div class="card-body">
-            <input class="form-control" type="text" name="comment" />
+            <input class="form-control" type="text" name="msg" placeholder="comment.." required />
         </div>
         <div class="card-footer action-buttons">
             <input type="submit" value="submit" class="btn btn-sm btn-outline-primary mt-2">
@@ -17,51 +18,39 @@
     <div class="card-body">
         <ul class="list-group list-group-flush">
             <li class="list-group-item">
-                <sup class="shadow badge text-bg-light ms-2">id..</sup><sub>{{ c.id }}</sub>
-
+                <span>
+                <sup class="shadow badge text-bg-light ms-3">id..</sup><sub>{{ c.id }}</sub>
+                <sup class="shadow badge text-bg-light ms-3">to..</sup><sub>{{ c.to_id }}</sub>
+                </span>
                 {% if c.name %}
                 <span class="float-end">
-                    <sup class="shadow badge text-bg-light ms-2">name..</sup>
-                    <sub>{{ c.name }}</sub>
-                </span>
-                <span class="float-end">
-                    <sup class="shadow badge text-bg-light ms-2">name email..</sup>
-                    <sub>{{ c.email }}</sub>
+                    <sup class="shadow badge text-bg-light ms-3">name..</sup><sub>{{ c.name }}</sub>
                 </span>
                 {% endif %}
-
-                {% if c.name_id %}
                 <span class="float-end">
-                    <sup class="shadow badge text-bg-light ms-2">name id..</sup>
-                    <sub>{{ c.name_id }}</sub>
+                    <sup class="shadow badge text-bg-light ms-3">email..</sup><sub>{{ c.email }}</sub>
                 </span>
-                <span class="float-end">
-                    <sup class="shadow badge text-bg-light ms-2">name email..</sup>
-                    <sub>{{ c.email }}</sub>
-                </span>
-                {% endif %}
-
                 <p class="m-0">{{ c.msg }}</p>
             </li>
             <li class="list-group-item">
-                <sup class="badge text-bg-light ms-2">created..</sup>
+                <sup class="badge text-bg-light ms-3">created..</sup>
                 <time><sub>{{ c.created_at }}</sub></time>
                 {% if c.updated_at %}
-                <sup class="shadow badge text-bg-light ms-2">updated..</sup>
+                <sup class="shadow badge text-bg-light ms-3">updated..</sup>
                 <time><sub>{{ c.updated_at }}</sub></time>
+                {% endif %}
+                {% if c.completed %}
+                <sup class="badge text-bg-success ms-3">completed..</sup>
                 {% endif %}
             </li>
         </ul>
     </div>
     {% if c.user_id == t.id or "admin" in t.status %}
     <div class="card-footer">
-        {% if name %}
-        <a class="btn btn-outline-primary btn-sm me-2" href="/update-cmt/user/{{ name }}/cmt/{{ c.id }}">update</a>
-        <a class="btn btn-outline-danger btn-sm" href="/del-cmt/user/{{ name }}/cmt/{{ c.id }}">del</a>
-        {% elif tab %}
-        <a class="btn btn-outline-primary btn-sm me-2" href="/update-cmt/{{ tab }}/{{ rec }}/cmt/{{ c.id }}">update</a>
-        <a class="btn btn-outline-danger btn-sm" href="/del-cmt/{{ tab }}/{{ rec }}/cmt/{{ c.id }}">del</a>
-        {% endif %}
+        <a class="btn btn-outline-primary btn-sm me-2"
+           href="/cmt/{{ tab }}/{{ cmt_key }}/{{ c.id }}/update">update</a>
+        <a class="btn btn-outline-danger btn-sm"
+           href="/cmt/{{ tab }}/{{ cmt_key }}/{{ c.id }}/del">del</a>
     </div>
     {% endif %}
     {% endfor %}

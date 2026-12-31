@@ -9,7 +9,7 @@ use tera::{Context, Tera};
 
 use crate::{
     auth::{models::AuthRedis, views::read_msg},
-    comments::views::{i_comments, len_cmt},
+    comments::views::{Key, list_cmt},
     common::Templates,
     profile::views::{all, details},
     subscriptions::repository::check_ssc,
@@ -54,7 +54,6 @@ pub async fn users(
 ) -> Response {
     let mut ctx = Context::new();
 
-    // flash из post_ssc_user (cookie to_msg), base.html уже умеет его показывать
     let msg = read_msg(headers.clone()).await.ok().flatten();
     ctx.insert("msg", &msg);
 
@@ -66,7 +65,6 @@ pub async fn users(
     ctx.insert("visit", &visit);
 
     let ssc = check_ssc(i.pool.clone()).await.unwrap_or_default();
-    // id пользователей, на которых подписан текущий посетитель
     let my_ssc: Vec<i32> = match &visit {
         Some(v) => ssc
             .iter()
@@ -88,7 +86,6 @@ pub async fn users(
 
     let mut resp = render(&templates, "users_account", &ctx).into_response();
     if msg.is_some() {
-        // гасим flash, чтобы он не висел ещё 60 секунд при обновлении страницы
         resp.headers_mut().append(
             SET_COOKIE,
             axum::http::HeaderValue::from_static(
@@ -116,15 +113,18 @@ pub async fn user(
             return err_page(&templates, "user_account", &e.unwrap_or_default()).into_response();
         }
     };
-    let n = len_cmt(i.pool.clone(), &name, "users").await.unwrap_or(0);
-    let cmt = i_comments(i.pool.clone(), &name, "users")
+    // Единый блок комментариев: ключ записи — username.
+    let cmt = list_cmt(i.pool.clone(), "users", Key::Name(&name))
         .await
-        .unwrap_or(None);
+        .unwrap_or_default();
+
     let mut ctx = Context::new();
     ctx.insert("t", &t);
-    ctx.insert("name", &name);
-    ctx.insert("len_cmt", &n);
     ctx.insert("i", &user);
+    ctx.insert("name", &name);
+    ctx.insert("tab", &"users");
+    ctx.insert("key", &name);
+    ctx.insert("len_cmt", &cmt.len());
     ctx.insert("cmt", &cmt);
     render(&templates, "user_account", &ctx).into_response()
 }

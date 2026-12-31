@@ -79,21 +79,12 @@ pub mod import_export {
     pub mod repository;
     pub mod views;
 }
+/// Единая система комментариев: одно хранилище comments JSONB.
 pub mod comments {
-    pub mod cmtjson;
-    pub mod creat;
-    pub mod creat_cmtjson;
-    pub mod creat_dict;
-    pub mod dict;
     pub mod handlers;
-    pub mod handlers_id;
     pub mod models;
-    pub mod pages_jsonb;
     pub mod repository;
-    pub mod repository_id;
-    pub mod store;
     pub mod views;
-    pub mod views_id;
 }
 pub mod products {
     pub mod creat;

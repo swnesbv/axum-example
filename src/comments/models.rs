@@ -1,25 +1,21 @@
-//! Единые модели комментариев — один источник для всех таблиц и хранилищ.
+//! Единые модели комментариев. Хранилище одно: колонка `comments` типа JSONB
+//! (массив объектов) во всех таблицах из views::TABS.
 //!
-//! Схемы хранения (единообразие jsonb и jsonb[]):
-//! - `comments jsonb[]` — массив (все таблицы из views::TABS);
-//! - `cmtjson jsonb` (массив) и `dict jsonb` (словарь, ключ = id) — store.rs.
-//!
-//! Cmt унифицирован:
-//! - `id` — строка; старые числовые id из JsCmt читаются как строки;
-//! - `to_id` — id записи-владельца комментария (алиас `tab_id` для старых данных);
-//! - `name` — username владельца записи (таблица users), `name_id` — id записи
-//!   (остальные таблицы). Автор комментария — `user_id` + `email`.
-//! Оба поля #[serde(default)] — старые записи любой схемы читаются без миграции.
+//! Правила полей:
+//! - `id`      — id комментария, всегда строка (старые числовые id читаются как строки);
+//! - `to_id`   — числовой id записи-владельца (алиасы `tab_id`/`name_id` — чтение старых документов);
+//! - `name`    — username владельца записи, если ключ записи — username (users), иначе пусто;
+//! - `user_id` + `email` — автор комментария.
 
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Deserializer, Serialize};
 
 use crate::util::dt;
 
-/// Сообщение, которое остаётся после «мягкого» удаления комментария.
+/// Текст, который остаётся после «мягкого» удаления комментария.
 pub const DELETED_MSG: &str = "deleted comment";
 
-/// id комментария: принимает и строку, и число (наследие JsCmt) — всегда строка.
+/// id комментария: принимает и строку, и число — всегда строка.
 fn de_id<'de, D: Deserializer<'de>>(d: D) -> Result<String, D::Error> {
     #[derive(Deserialize)]
     #[serde(untagged)]
@@ -33,20 +29,20 @@ fn de_id<'de, D: Deserializer<'de>>(d: D) -> Result<String, D::Error> {
     })
 }
 
-/// Комментарий — единый для массива `comments` и jsonb-хранилищ `cmtjson`/`dict`.
+/// Комментарий — единственная модель для всех таблиц.
 #[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Cmt {
     #[serde(deserialize_with = "de_id")]
     pub id: String,
     pub user_id: i32,
-    #[serde(alias = "tab_id", default)]
+    #[serde(default, alias = "tab_id", alias = "name_id")]
     pub to_id: i32,
     pub email: String,
     #[serde(default)]
     pub name: String,
     #[serde(default)]
-    pub name_id: i32,
     pub msg: String,
+    #[serde(default)]
     pub completed: bool,
     #[serde(with = "dt")]
     pub created_at: DateTime<Utc>,
@@ -54,35 +50,38 @@ pub struct Cmt {
     pub updated_at: Option<DateTime<Utc>>,
 }
 
-/// Обёртка для шаблонов: `{% for c in cmt.comments %}` — единая для всех хранилищ.
+/// Обёртка для шаблонов: `{% for c in cmt.comments %}`.
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
 pub struct VecCmt {
     pub comments: Vec<Cmt>,
 }
 
-/// Алиасы совместимости: раньше jsonb-хранилища имели отдельную модель.
-pub type JsCmt = Cmt;
-pub type JsVecCmt = VecCmt;
+impl VecCmt {
+    /// Количество комментариев — для счётчика на странице.
+    pub fn len(&self) -> usize {
+        self.comments.len()
+    }
 
-/// Форма нового комментария для массива `comments`.
-#[derive(Clone, Debug, Default, Deserialize, Serialize)]
-pub struct FormComment {
-    pub to_id: Option<i32>,
-    #[serde(default)]
-    pub len_cmt: i32,
-    pub comment: Option<String>,
+    /// Пустой ли список.
+    pub fn is_empty(&self) -> bool {
+        self.comments.is_empty()
+    }
 }
 
-/// Форма нового комментария для `cmtjson`/`dict`.
+/// Форма создания комментария — единая для всех страниц и таблиц.
+/// Поле формы может называться `msg` или `comment` (старые шаблоны).
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
-pub struct FormJson {
+pub struct FormCmt {
+    #[serde(default, alias = "comment")]
     pub msg: String,
 }
 
-/// Форма правки комментария (общая для всех хранилищ).
+/// Форма правки комментария — единая для всех таблиц.
 /// `completed` — строка: HTML-чекбокс шлёт "on" либо поле отсутствует.
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
-pub struct FormUpdateCmt {
+pub struct FormCmtUpdate {
+    #[serde(default)]
     pub msg: Option<String>,
+    #[serde(default)]
     pub completed: Option<String>,
 }

@@ -1,4 +1,4 @@
--- Add up migration script here
+-- Единая схема: комментарии всех таблиц — одна колонка comments JSONB (массив объектов).
 
 CREATE TABLE users (
     id         SERIAL        PRIMARY KEY,
@@ -7,9 +7,7 @@ CREATE TABLE users (
     password   TEXT          NOT NULL,
     img        VARCHAR(255),
     status     TEXT[]        NOT NULL,
-    comments   JSONB[],
-    cmtjson    JSONB         DEFAULT '[]',
-    dict       JSONB         DEFAULT '{}',
+    comments   JSONB         NOT NULL DEFAULT '[]',
     created_at TIMESTAMPTZ   NOT NULL,
     updated_at TIMESTAMPTZ
 );
@@ -30,7 +28,7 @@ CREATE TABLE article (
     description TEXT,
     img         VARCHAR(255),
     completed   BOOLEAN      NOT NULL DEFAULT false,
-    comments    JSONB[],
+    comments    JSONB        NOT NULL DEFAULT '[]',
     created_at  TIMESTAMPTZ  NOT NULL,
     updated_at  TIMESTAMPTZ,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
@@ -46,7 +44,7 @@ CREATE TABLE products (
     price       JSON,
     img         VARCHAR(255),
     completed   BOOLEAN      NOT NULL DEFAULT false,
-    comments    JSONB[],
+    comments    JSONB        NOT NULL DEFAULT '[]',
     created_at  TIMESTAMPTZ  NOT NULL,
     updated_at  TIMESTAMPTZ,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
@@ -59,7 +57,7 @@ CREATE TABLE purchases (
     amount      JSON,
     price       JSON,
     completed   BOOLEAN      NOT NULL DEFAULT false,
-    comments    JSONB[],
+    comments    JSONB        NOT NULL DEFAULT '[]',
     created_at  TIMESTAMPTZ  NOT NULL,
     updated_at  TIMESTAMPTZ,
     FOREIGN KEY (user_id)    REFERENCES users(id),
@@ -76,7 +74,7 @@ CREATE TABLE provision_d (
     e_dates     DATE[],
     dates       DATE[],
     completed   BOOLEAN      NOT NULL DEFAULT false,
-    comments    JSONB[],
+    comments    JSONB        NOT NULL DEFAULT '[]',
     created_at  TIMESTAMPTZ  NOT NULL,
     updated_at  TIMESTAMPTZ,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
@@ -92,7 +90,7 @@ CREATE TABLE provision_h (
     e_hours     TIMESTAMP[],
     hours       TIMESTAMP[],
     completed   BOOLEAN      NOT NULL DEFAULT false,
-    comments    JSONB[],
+    comments    JSONB        NOT NULL DEFAULT '[]',
     created_at  TIMESTAMPTZ  NOT NULL,
     updated_at  TIMESTAMPTZ,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
@@ -109,7 +107,7 @@ CREATE TABLE booking (
     st_hour        TIMESTAMP,
     en_hour        TIMESTAMP,
     completed      BOOLEAN      NOT NULL DEFAULT false,
-    comments       JSONB[],
+    comments       JSONB        NOT NULL DEFAULT '[]',
     created_at     TIMESTAMPTZ  NOT NULL,
     updated_at     TIMESTAMPTZ,
     FOREIGN KEY (user_id)        REFERENCES users(id) ON DELETE CASCADE,
@@ -128,7 +126,7 @@ CREATE TABLE schedule (
     places      INTEGER[],
     non_places  INTEGER[],
     completed   BOOLEAN      NOT NULL DEFAULT false,
-    comments    JSONB[]      DEFAULT '{}',   -- FIX: пропущен DEFAULT
+    comments    JSONB        NOT NULL DEFAULT '[]',
     created_at  TIMESTAMPTZ  NOT NULL,
     updated_at  TIMESTAMPTZ,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
@@ -142,7 +140,7 @@ CREATE TABLE recording (
     places      INTEGER[],
     tickets     JSON,
     completed   BOOLEAN      NOT NULL DEFAULT false,
-    comments    JSONB[],
+    comments    JSONB        NOT NULL DEFAULT '[]',
     created_at  TIMESTAMPTZ  NOT NULL,
     updated_at  TIMESTAMPTZ,
     FOREIGN KEY (user_id)     REFERENCES users(id) ON DELETE CASCADE,
@@ -155,7 +153,7 @@ CREATE TABLE groups (
     description TEXT,
     img         TEXT,
     completed   BOOLEAN      NOT NULL DEFAULT false,
-    comments    JSONB[],
+    comments    JSONB        NOT NULL DEFAULT '[]',
     created_at  TIMESTAMPTZ  NOT NULL,
     updated_at  TIMESTAMPTZ,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
@@ -172,6 +170,8 @@ CREATE TABLE subscriptions (
     completed    BOOLEAN      NOT NULL DEFAULT false,
     created_at   TIMESTAMPTZ  NOT NULL,
     updated_at   TIMESTAMPTZ,
+    -- comments последней колонкой: repository читает поля по позициям
+    comments     JSONB        NOT NULL DEFAULT '[]',
     FOREIGN KEY (user_id)  REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (to_user)  REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (to_group) REFERENCES groups(id) ON DELETE CASCADE
@@ -183,7 +183,7 @@ CREATE TABLE chat_public (
     came_out   TEXT,
     message    TEXT,
     created_at TIMESTAMPTZ NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE  -- FIX: CASCADE, иначе удаление пользователя падает
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 CREATE TABLE chat_room (
     id         SERIAL      PRIMARY KEY,
