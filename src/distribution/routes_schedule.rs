@@ -1,10 +1,7 @@
 use axum::{Router, routing::get};
 use std::sync::Arc;
 
-use crate::{
-    auth::models::AuthRedis, schedule
-
-};
+use crate::{auth::models::AuthRedis, schedule};
 
 pub fn templates() -> Vec<(&'static str, &'static str)> {
     vec![
@@ -32,10 +29,6 @@ pub fn templates() -> Vec<(&'static str, &'static str)> {
             "detail_schedule",
             include_str!("../../tps/schedule/detail_schedule.html"),
         ),
-        (
-            "cmt_dict",
-            include_str!("../../tps/element/cmt_dict.html"),
-        )
     ]
 }
 pub fn rt(state: Arc<AuthRedis>) -> Router {

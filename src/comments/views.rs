@@ -1,4 +1,4 @@
-//! Единый слой чтения/записи массива `comments` для ВСЕХ таблиц.
+//! Единый слой чтения/записи массива `comments` (jsonb[]) для ВСЕХ таблиц.
 //! Таблица — параметр (`tab`) из белого списка TABS; ключ записи — единый
 //! тип Key: username (users) или числовой id (остальные таблицы, а также
 //! users по id). Здесь же — общая десериализация и нормализация имени таблицы
@@ -16,7 +16,8 @@ use crate::{
 };
 
 /// Единый белый список таблиц для подстановки в SQL (защита от инъекций).
-pub const TABS: [&str; 10] = [
+/// У всех этих таблиц в миграциях есть колонка comments JSONB[].
+pub const TABS: [&str; 11] = [
     "users",
     "article",
     "products",
@@ -24,6 +25,7 @@ pub const TABS: [&str; 10] = [
     "provision_d",
     "provision_h",
     "booking",
+    "schedule",
     "recording",
     "groups",
     "subscriptions",
@@ -72,7 +74,7 @@ impl Key<'_> {
     }
 }
 
-/// Общая десериализация колонки `comments` (json/jsonb[]). NULL → пустой список.
+/// Общая десериализация колонки `comments` (jsonb[]). NULL → пустой список.
 pub fn read_comments<T: DeserializeOwned>(row: &Row) -> Result<Vec<T>, Option<String>> {
     let v: Option<Vec<Value>> = row.try_get("comments").map_err(|e| Some(e.to_string()))?;
     match v {
@@ -146,13 +148,14 @@ pub async fn list_cmt_key(
     tab: &str,
 ) -> Result<Option<VecCmt>, Option<String>> {
     let mut comments = comments_row(&pool, key, tab).await?;
-    // comments.sort_by(|a, b| b.created_at.cmp(&a.created_at));
     comments.sort_by_key(|a| std::cmp::Reverse(a.created_at));
     Ok(Some(VecCmt { comments }))
 }
 
 /// Добавить комментарий к записи `f.to_id` любой таблицы.
-/// Key определяет, какое поле владельца заполнится в Cmt: name или name_id.
+/// Единое правило владельца: для всех таблиц, кроме users, ключ записи —
+/// числовой id (Key::Id(to_id)); для users ключ передаётся явно (username
+/// со страницы профиля либо id). WHERE строится по тому же ключу.
 pub async fn insert_comment_key(
     pool: PgPool,
     user: i32,
@@ -165,6 +168,7 @@ pub async fn insert_comment_key(
         return Err(Some("bad table".into()));
     }
     let to_id = f.to_id.unwrap_or_default();
+    let key = if tab == "users" { key } else { Key::Id(to_id) };
     let (name, name_id) = match key {
         Key::Name(n) => (n.to_string(), 0),
         Key::Id(id) => (String::new(), id),
@@ -172,7 +176,7 @@ pub async fn insert_comment_key(
     let v = Cmt {
         id: Alphanumeric.sample_string(&mut rand::rng(), 6),
         user_id: user,
-        tab_id: to_id,
+        to_id,
         email,
         name,
         name_id,
@@ -185,9 +189,10 @@ pub async fn insert_comment_key(
     let pg = pool.get().await.map_err(|e| Some(e.to_string()))?;
     pg.execute(
         &format!(
-            "UPDATE {tab} SET comments=ARRAY_APPEND(COALESCE(comments,'{{}}'), $1) WHERE id=$2"
+            "UPDATE {tab} SET comments=ARRAY_APPEND(COALESCE(comments,'{{}}'::jsonb[]), $1) WHERE {}",
+            key.clause(2)
         ),
-        &[&cmt, &to_id],
+        &[&cmt, key.param()],
     )
     .await
     .map_err(|e| Some(e.to_string()))
@@ -233,7 +238,8 @@ pub async fn i_comments(
     list_cmt_key(pool, &Key::Name(name), tab).await
 }
 
-/// Добавить комментарий (владелец — username).
+/// Добавить комментарий (владелец записи — username; для не-users таблиц
+/// ядро нормализует ключ к числовому id записи).
 pub async fn insert_comment(
     pool: PgPool,
     user: i32,

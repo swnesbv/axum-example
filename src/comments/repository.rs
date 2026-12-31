@@ -1,5 +1,5 @@
-//! Единая правка/удаление комментариев в массиве `comments` для ВСЕХ таблиц.
-//! Ключ записи — Key (username или числовой id), таблица — параметр.
+//! Единая правка/удаление комментариев в массиве `comments` (jsonb[]) для ВСЕХ
+//! таблиц. Ключ записи — Key (username или числовой id), таблица — параметр.
 //! Обе операции — в транзакции с FOR UPDATE, чтобы позиция элемента
 //! не «уплыла» между чтением и записью.
 
@@ -88,7 +88,7 @@ pub async fn replace_cms(
     let a = Cmt {
         id: old.id.clone(),
         user_id: old.user_id,
-        tab_id: old.tab_id,
+        to_id: old.to_id,
         email: old.email.clone(),
         name: old.name.clone(),
         name_id: old.name_id,

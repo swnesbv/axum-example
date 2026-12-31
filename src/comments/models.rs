@@ -1,28 +1,46 @@
 //! Единые модели комментариев — один источник для всех таблиц и хранилищ.
 //!
-//! Схемы хранения:
-//! - `comments json/jsonb[]` — массив (все таблицы из views::TABS);
-//! - `cmtjson jsonb` (массив) и `dict jsonb` (словарь) — JsCmt.
+//! Схемы хранения (единообразие jsonb и jsonb[]):
+//! - `comments jsonb[]` — массив (все таблицы из views::TABS);
+//! - `cmtjson jsonb` (массив) и `dict jsonb` (словарь, ключ = id) — store.rs.
 //!
-//! Cmt унифицирован: содержит и `name` (username владельца, таблицы users),
-//! и `name_id` (числовой id владельца, остальные таблицы). Оба поля
-//! #[serde(default)] — старые записи любой из схем читаются без миграции.
+//! Cmt унифицирован:
+//! - `id` — строка; старые числовые id из JsCmt читаются как строки;
+//! - `to_id` — id записи-владельца комментария (алиас `tab_id` для старых данных);
+//! - `name` — username владельца записи (таблица users), `name_id` — id записи
+//!   (остальные таблицы). Автор комментария — `user_id` + `email`.
+//! Оба поля #[serde(default)] — старые записи любой схемы читаются без миграции.
 
 use chrono::{DateTime, Utc};
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 
 use crate::util::dt;
 
 /// Сообщение, которое остаётся после «мягкого» удаления комментария.
 pub const DELETED_MSG: &str = "deleted comment";
 
-/// Комментарий из массива `comments` — единый для всех таблиц.
-/// Для users заполняется `name`, для id-таблиц — `name_id`.
+/// id комментария: принимает и строку, и число (наследие JsCmt) — всегда строка.
+fn de_id<'de, D: Deserializer<'de>>(d: D) -> Result<String, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Id {
+        S(String),
+        N(i64),
+    }
+    Ok(match Id::deserialize(d)? {
+        Id::S(s) => s,
+        Id::N(n) => n.to_string(),
+    })
+}
+
+/// Комментарий — единый для массива `comments` и jsonb-хранилищ `cmtjson`/`dict`.
 #[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Cmt {
+    #[serde(deserialize_with = "de_id")]
     pub id: String,
     pub user_id: i32,
-    pub tab_id: i32,
+    #[serde(alias = "tab_id", default)]
+    pub to_id: i32,
     pub email: String,
     #[serde(default)]
     pub name: String,
@@ -36,34 +54,15 @@ pub struct Cmt {
     pub updated_at: Option<DateTime<Utc>>,
 }
 
-/// Обёртка для шаблонов: `{% for c in cmt.comments %}`.
+/// Обёртка для шаблонов: `{% for c in cmt.comments %}` — единая для всех хранилищ.
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
 pub struct VecCmt {
     pub comments: Vec<Cmt>,
 }
 
-/// Комментарий из jsonb-хранилищ `cmtjson` (массив) и `dict` (словарь).
-#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord)]
-pub struct JsCmt {
-    pub id: i32,
-    pub to_id: i32,
-    pub user_id: i32,
-    pub tab_id: i32,
-    pub email: String,
-    pub name: String,
-    pub msg: String,
-    pub completed: bool,
-    #[serde(with = "dt")]
-    pub created_at: DateTime<Utc>,
-    #[serde(with = "dt::option", default)]
-    pub updated_at: Option<DateTime<Utc>>,
-}
-
-/// Обёртка для шаблонов: `{% for c in cmt.comments %}`.
-#[derive(Clone, Debug, Default, Deserialize, Serialize)]
-pub struct JsVecCmt {
-    pub comments: Vec<JsCmt>,
-}
+/// Алиасы совместимости: раньше jsonb-хранилища имели отдельную модель.
+pub type JsCmt = Cmt;
+pub type JsVecCmt = VecCmt;
 
 /// Форма нового комментария для массива `comments`.
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]

@@ -9,8 +9,8 @@
 {% if i %}
 <div class="card">
 	<div class="card-header">
-	<ul class="list-group list-group-flush">
-	    {% include "completed" %}
+<ul class="list-group list-group-flush">
+    {% include "completed" %}
 		<li class="list-group-item">
 			<sup class="badge text-bg-light">id..</sup>
 				<sub>{{ i.id }}</sub>
@@ -77,6 +77,7 @@
 	</form>
 </div>
 
+{% set tab = "provision_d" %}
 {% include "comments" %}
 
 {% endif %}

@@ -1,3 +1,4 @@
+{% if number %}{% set rec = number %}{% else %}{% set rec = i.id %}{% endif %}
 <h3 class="lead mx-2">comments.. <span class="">in total.. {{ len_cmt }}</span></h3>
 <div class="card">
     <form class="card" method="POST">
@@ -52,22 +53,18 @@
             </li>
         </ul>
     </div>
-    {% if name %}
-    {% if c.user_id == t.id %}
+    {% if c.user_id == t.id or t.status is containing("admin") %}
     <div class="card-footer">
+        {% if name %}
         <a class="btn btn-outline-primary btn-sm me-2" href="/update-cmt/user/{{ name }}/cmt/{{ c.id }}">update</a>
         <a class="btn btn-outline-danger btn-sm" href="/del-cmt/user/{{ name }}/cmt/{{ c.id }}">del</a>
+        {% elif tab %}
+        <a class="btn btn-outline-primary btn-sm me-2" href="/update-cmt/{{ tab }}/{{ rec }}/cmt/{{ c.id }}">update</a>
+        <a class="btn btn-outline-danger btn-sm" href="/del-cmt/{{ tab }}/{{ rec }}/cmt/{{ c.id }}">del</a>
+        {% endif %}
     </div>
     {% endif %}
-    {% endif %}
-    {% if number %}
-    {% if c.user_id == t.id %}
-    <div class="card-footer">
-        <a class="btn btn-outline-primary btn-sm me-2" href="/update-cmt/products/{{ number }}/cmt/{{ c.id }}">update</a>
-        <a class="btn btn-outline-danger btn-sm" href="/del-cmt/products/{{ number }}/cmt/{{ c.id }}">del</a>
-    </div>
-    {% endif %}
-    {% endif %}
+
     {% endfor %}
     {% endif %}
 </div>

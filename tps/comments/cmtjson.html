@@ -31,6 +31,8 @@
                 <sub>{{ c.id }}</sub>
                 <sup class="badge text-bg-light">name..</sup>
                 <sub>{{ c.name }}</sub>
+                <sup class="badge text-bg-light">email..</sup>
+                <sub>{{ c.email }}</sub>
                 <p class="m-0">{{ c.msg }}</p>
             </li>
         </ul>
@@ -46,21 +48,17 @@
             {% if c.updated_at %}
             <li class="list-group-item">
             <sup class="badge text-bg-light">updated..</sup>
-            <time>
-                <sub>
-                {{ c.updated_at }}
-                </sub>
-            </time>
+            <time><sub>{{ c.updated_at }}</sub></time>
             </li>
             {% endif %}
         </ul>
     </div>
-    {% if c.user_id == t.id %}
+    {% if c.user_id == t.id or t.status is containing("admin") %}
     <div class="card-footer">
-    <a class="btn btn-outline-primary btn-sm me-2" href="/update-cmtjson/user/{{ c.to_id }}/cmt/{{ c.id }}">
+    <a class="btn btn-outline-primary btn-sm me-2" href="/update-cmtjson/{{ tab }}/{{ c.to_id }}/cmt/{{ c.id }}">
         update
     </a>
-    <a class="btn btn-outline-danger btn-sm" href="/del-cmtjson/user/{{ c.to_id }}/cmt/{{ c.id }}">
+    <a class="btn btn-outline-danger btn-sm" href="/del-cmtjson/{{ tab }}/{{ c.to_id }}/cmt/{{ c.id }}">
         del
     </a>
     </div>

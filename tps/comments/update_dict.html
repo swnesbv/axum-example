@@ -6,14 +6,14 @@
 <form class="mb-2" method="POST">
     <div class="card-header">
     {% if i %}
-    <sup>comment.. id {{ i["id"] }}</sup>
-    <input type="text" name="msg" class="form-control" value="{{ i['msg'] }}">
+    <sup>comment.. id {{ i.id }}</sup>
+    <input type="text" name="msg" class="form-control" value="{{ i.msg }}">
     {% endif %}
     </div>
     <div class="card-footer">
         <sup class="float-start m-2">completed..</sup>
         <input type="checkbox" name="completed" class="form-check-input"
-               {% if i["completed"] %}checked{% endif %} />
+               {% if i %}{% if i.completed %}checked{% endif %}{% endif %} />
     </div>
     <div class="card-footer">
         <input type="submit" value="submit" class="btn btn-sm btn-outline-primary mt-2">
