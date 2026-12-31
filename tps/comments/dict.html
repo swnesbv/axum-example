@@ -37,12 +37,10 @@
     </div>
     <div class="card-footer">
         <ul class="list-group list-group-horizontal ">
-            {% if c["created_at"] %}
             <li class="list-group-item">
                 <sup class="badge text-bg-light">created..</sup>
                 <time><sub>{{ c["created_at"] }}</sub></time>
             </li>
-            {% endif %}
             {% if c["updated_at"] %}
             <li class="list-group-item">
             <sup class="badge text-bg-light">updated..</sup>
@@ -55,6 +53,7 @@
             {% endif %}
         </ul>
     </div>
+
     {% if c["user_id"] == t.id %}
     <div class="card-footer">
     <a class="btn btn-outline-primary btn-sm me-2" href="/update-dict/user/{{ c['to_id'] }}/cmt/{{ c['id'] }}">

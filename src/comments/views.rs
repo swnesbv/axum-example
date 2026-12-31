@@ -16,7 +16,7 @@ use crate::{
 };
 
 /// Единый белый список таблиц для подстановки в SQL (защита от инъекций).
-pub const TABS: [&str; 11] = [
+pub const TABS: [&str; 10] = [
     "users",
     "article",
     "products",
@@ -24,7 +24,6 @@ pub const TABS: [&str; 11] = [
     "provision_d",
     "provision_h",
     "booking",
-    "schedule",
     "recording",
     "groups",
     "subscriptions",

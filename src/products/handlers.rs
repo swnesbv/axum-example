@@ -122,7 +122,7 @@ pub async fn get_detail(
     c.insert("number", &number);
     render(&templates, "detail_products", &c).into_response()
 }
-pub async fn post_creat_cmt_products(
+pub async fn post_creat_cmt(
     headers: HeaderMap,
     Path(id): Path<String>,
     State(i): State<Arc<AuthRedis>>,

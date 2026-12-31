@@ -13,7 +13,8 @@ use crate::{
     comments::models::FormJson,
     comments::dict::creat_cmt,
     comments::handlers::auth_msg,
-    comments::views_id::{len_cmt, i_comments},
+    comments::views_id::len_cmt,
+    comments::dict::all_cmt,
     photo::repository::add_msg,
     schedule::models::{FormPlaces, FormSelect, Tickets},
     schedule::views::{all_rec, all_sch, details, details_sch, places_select, sch_select},
@@ -161,7 +162,7 @@ pub async fn get_detail(
     };
 
     let n = len_cmt(i.pool.clone(), &number, "schedule").await.unwrap_or(0);
-    let cmt = i_comments(i.pool.clone(), &number, "schedule")
+    let cmt = all_cmt(i.pool.clone(), number, "schedule")
         .await
         .unwrap_or(None);
 
@@ -171,6 +172,7 @@ pub async fn get_detail(
     c.insert("cmt", &cmt);
     c.insert("len_cmt", &n);
     c.insert("number", &number);
+    c.insert("tab", &"schedule");
     render(&templates, "detail_schedule", &c).into_response()
 }
 

@@ -11,15 +11,32 @@ use crate::{
     util::dt,
 };
 
-/// Таблицы с колонкой `dict` (см. migrations). Чтобы подключить новую
-/// таблицу: добавьте колонку в миграции и имя в этот список —
-/// обработчики уже универсальны и заработают без изменений.
+pub const TABS: [&str; 2] = [
+    "users",
+    "schedule"
+];
 pub fn tab_ok(tab: &str) -> bool {
-    matches!(tab, "users")
+    TABS.contains(&tab)
 }
 
-/// Все комментарии записи `to_id` (словарь для шаблона `{% for _,c in dict %}`).
+
+
 pub async fn all_cmt(pool: PgPool, to_id: i32, tab: &str) -> Result<Option<Value>, Option<String>> {
+    if !tab_ok(tab) {
+        return Err(Some("bad table".into()));
+    }
+    let pg = pool.get().await.map_err(|e| Some(e.to_string()))?;
+    let row = pg
+        .query_one(
+            &format!("SELECT COALESCE(comments,'{{}}'::jsonb) FROM {tab} WHERE id=$1"),
+            &[&to_id],
+        )
+        .await
+        .map_err(|e| Some(e.to_string()))?;
+    let r: Value = row.get(0);
+    Ok(Some(if r.is_object() { r } else { json!({}) }))
+}
+pub async fn all_cmt_dict(pool: PgPool, to_id: i32, tab: &str) -> Result<Option<Value>, Option<String>> {
     if !tab_ok(tab) {
         return Err(Some("bad table".into()));
     }
@@ -34,6 +51,7 @@ pub async fn all_cmt(pool: PgPool, to_id: i32, tab: &str) -> Result<Option<Value
     let r: Value = row.get(0);
     Ok(Some(if r.is_object() { r } else { json!({}) }))
 }
+
 
 /// Один комментарий записи `to_id`, принадлежащий пользователю `user_id`.
 pub async fn id_cmt(
