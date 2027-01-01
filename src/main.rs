@@ -28,6 +28,7 @@ use m::distribution::routes_room_chats;
 use m::distribution::routes_schedule;
 use m::distribution::routes_subscriptions;
 use m::distribution::routes_user_chats;
+use m::distribution::routes_rating;
 
 #[tokio::main]
 async fn main() {
@@ -90,6 +91,7 @@ async fn main() {
         routes_photo::templates(),
         routes_room_chats::templates(),
         routes_user_chats::templates(),
+        routes_rating::templates()
     ] {
         templates.extend(pack);
     }
@@ -112,6 +114,7 @@ async fn main() {
         routes_schedule::rt(a.clone()),
         routes_room_chats::rt(b.clone()),
         routes_user_chats::rt(c.clone()),
+        routes_rating::rt(a.clone())
     ] {
         app = app.merge(r);
     }

@@ -1,11 +1,17 @@
-{# Единый блок комментариев (хранилище comments JSONB).
-   Контекст: t (кто смотрит), tab (таблица), key (ключ записи), cmt, len_cmt.
-   Если key не передан — берётся i.id записи. #}
-{% if key %}{% set cmt_key = key %}{% else %}{% set cmt_key = i.id %}{% endif %}
-<h3 class="lead mx-2">comments.. <span>in total.. {{ len_cmt }}</span></h3>
+{% if key %}{% set cmt_key = key %}
+    {% else %}
+{% set cmt_key = i.id %}
+{% endif %}
+
+<h3 class="lead mx-5 badge text-bg-light">comments..
+    <span>
+    <sup class="badge text-bg-light mx-2">in total..</sup>
+     {{ len_cmt }}
+    </span>
+</h3>
 <div class="card">
     <form class="card" method="POST" action="/cmt/{{ tab }}/{{ cmt_key }}">
-        <div class="card-body">
+        <div class="card-header">
             <input class="form-control" type="text" name="msg" placeholder="comment.." required />
         </div>
         <div class="card-footer action-buttons">
@@ -19,28 +25,32 @@
         <ul class="list-group list-group-flush">
             <li class="list-group-item">
                 <span>
-                <sup class="shadow badge text-bg-light ms-3">id..</sup><sub>{{ c.id }}</sub>
-                <sup class="shadow badge text-bg-light ms-3">to..</sup><sub>{{ c.to_id }}</sub>
+                    <sup class="badge text-bg-light mx-2">id..</sup>
+                    <sub>{{ c.id }}</sub>
+                    <sup class="badge text-bg-light mx-2">to -> id..</sup>
+                    <sub>{{ c.to_id }}</sub>
                 </span>
                 {% if c.name %}
                 <span class="float-end">
-                    <sup class="shadow badge text-bg-light ms-3">name..</sup><sub>{{ c.name }}</sub>
+                    <sup class="badge text-bg-light mx-2">name..</sup>
+                    <sub>{{ c.name }}</sub>
                 </span>
                 {% endif %}
                 <span class="float-end">
-                    <sup class="shadow badge text-bg-light ms-3">email..</sup><sub>{{ c.email }}</sub>
+                    <sup class="badge text-bg-light mx-2">email..</sup>
+                    <sub>{{ c.email }}</sub>
                 </span>
                 <p class="m-0">{{ c.msg }}</p>
             </li>
             <li class="list-group-item">
-                <sup class="badge text-bg-light ms-3">created..</sup>
+                <sup class="badge text-bg-light mx-2">created..</sup>
                 <time><sub>{{ c.created_at }}</sub></time>
                 {% if c.updated_at %}
-                <sup class="shadow badge text-bg-light ms-3">updated..</sup>
+                <sup class="badge text-bg-light mx-2">updated..</sup>
                 <time><sub>{{ c.updated_at }}</sub></time>
                 {% endif %}
                 {% if c.completed %}
-                <sup class="badge text-bg-success ms-3">completed..</sup>
+                <sup class="badge text-bg-success mx-2">completed..</sup>
                 {% endif %}
             </li>
         </ul>

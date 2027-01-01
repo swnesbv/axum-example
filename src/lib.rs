@@ -17,6 +17,7 @@ pub mod distribution {
     pub mod routes_schedule;
     pub mod routes_subscriptions;
     pub mod routes_user_chats;
+    pub mod routes_rating;
 }
 pub mod util {
     pub mod r_body;
@@ -105,4 +106,9 @@ pub mod schedule {
     pub mod handlers;
     pub mod models;
     pub mod views;
+}
+pub mod rating {
+    pub mod handlers;
+    pub mod models;
+    pub mod repository;
 }

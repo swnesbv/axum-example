@@ -1,5 +1,8 @@
 {% extends "base" %}
 {% block title %} products {{ i.title }} {% endblock title %}
+{% block css %}
+	<link href="/assets/css/rating.css" rel="stylesheet">
+{% endblock %}
 {% block content %}
 
 <h1 class="container lead my-3">products..</h1>
@@ -7,6 +10,8 @@
 {% if s.id != 0 %}
 {% include "slider_products" %}
 {% endif %}
+
+{% include "rating" %}
 
 <div class="card">
 	<div class="card-header">
@@ -118,7 +123,9 @@
 
 	{% set tab = "products" %}
 	{% include "comments" %}
-
 </div>
 
 {% endblock content %}
+{% block script %}
+	<script src="/assets/rating/rating.js" defer></script>
+{% endblock %}

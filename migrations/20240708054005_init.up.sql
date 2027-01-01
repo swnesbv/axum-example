@@ -229,3 +229,17 @@ CREATE TABLE collections (
     FOREIGN KEY (user_id)    REFERENCES users(id)    ON DELETE CASCADE,
     FOREIGN KEY (to_product) REFERENCES products(id) ON DELETE CASCADE
 );
+-- Общий рейтинг для любых таблиц: tab — имя сущности, key — id записи (TEXT, как у комментариев).
+-- Одна оценка на (tab, key, user_id): повторный голос — upsert.
+CREATE TABLE ratings (
+    id         SERIAL       PRIMARY KEY,
+    tab        TEXT         NOT NULL,
+    key        TEXT         NOT NULL,
+    user_id    INTEGER      NOT NULL,
+    value      SMALLINT     NOT NULL CHECK (value BETWEEN 1 AND 5),
+    created_at TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ,
+    UNIQUE (tab, key, user_id),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+-- UNIQUE-индекс (tab, key, user_id) уже покрывает выборки по (tab, key) — отдельный индекс не нужен.

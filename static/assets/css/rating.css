@@ -1,42 +1,66 @@
+/* Общий виджет рейтинга: серые звёзды + золотая заливка по avg (дробная). */
+
 .rating {
-  width: 200px;
-  height: 40px;
-  display: flex;
-  flex-direction: row-reverse;
-  align-items: center;
-  justify-content: flex-end;
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
 }
-
-.rating:not(:checked)>input {
-  display: none;
+.rating-stars {
+    position: relative;
+    display: inline-block;
+    font-size: 1.35rem;
+    line-height: 1;
+    user-select: none;
 }
-
-.rating:not(:checked)>label {
-  width: 40px;
-  cursor: pointer;
-  font-size: 40px;
-  color: lightgrey;
-  text-align: center;
-  line-height: 1;
+.rating-bg {
+    color: #d3d3d3;
+    white-space: nowrap;
 }
-
-.rating:not(:checked)>label:before {
-  content: '★';
+.rating-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    color: #f5b301;
+    pointer-events: none;
+    transition: width .15s;
 }
-
-.rating>input:checked~label {
-  color: gold;
+.rating-buttons {
+    position: absolute;
+    inset: 0;
+    display: flex;
 }
-
-.rating:not(:checked)>label:hover,
-.rating:not(:checked)>label:hover~label {
-  color: gold;
+.rating-buttons button {
+    flex: 1 1 20%;
+    min-width: 0;
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
 }
-
-.rating>input:checked+label:hover,
-.rating>input:checked+label:hover~label,
-.rating>input:checked~label:hover,
-.rating>input:checked~label:hover~label,
-.rating>label:hover~input:checked~label {
-  color: gold;
+.rating[data-busy] .rating-buttons button {
+    cursor: progress;
+}
+.rating-info {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    font-size: .9rem;
+    color: #555;
+}
+.rating-my {
+    color: #198754;
+}
+.rating-reset {
+    background: none;
+    border: 0;
+    padding: 0 .15rem;
+    color: #dc3545;
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1;
 }

@@ -1,0 +1,30 @@
+{% if rating_tab %}
+	{% set r_tab = rating_tab %}
+	{% else %}
+	{% set r_tab = "products" %}
+{% endif %}
+{% if rating_key %}
+	{% set r_key = rating_key %}
+	{% else %}
+	{% set r_key = i.id %}
+{% endif %}
+
+<div class="card">
+<div class="card-header rating mx-2 my-1" data-rating data-tab="{{ r_tab }}" data-key="{{ r_key }}">
+	<span class="rating-stars">
+		<span class="rating-bg">★★★★★</span>
+		<span class="rating-fill">★★★★★</span>
+		<span class="rating-buttons">
+			{% for s in [1,2,3,4,5] %}
+			<button type="button" data-value="{{ s }}" aria-label="оценка {{ s }}"></button>
+			{% endfor %}
+		</span>
+	</span>
+	<span class="rating-info">
+		<b class="rating-avg">0.0</b>
+		<sub class="rating-votes">(0)</sub>
+		<sub class="rating-my"></sub>
+		<button type="button" class="rating-reset" title="отозвать оценку" hidden>&times;</button>
+	</span>
+</div>
+</div>

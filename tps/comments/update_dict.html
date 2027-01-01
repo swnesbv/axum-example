@@ -3,13 +3,17 @@
 {% block content %}
 <h1 class="container lead my-2">comments remove..</h1>
 <div class="card">
-    <div class="card-body">
-        <sup class="badge text-bg-light">comment.. id</sup><sub>{{ cid }}</sub>
-        <sup class="badge text-bg-light ms-2">record..</sup><sub>{{ tab }} / {{ key }}</sub>
-        <p class="m-0">{{ i.msg }}</p>
+    <div class="card-header">
+        <sup class="badge text-bg-light">comment.. id</sup>
+        <sub>{{ cid }}</sub>
+        <sup class="badge text-bg-light ms-2">record..</sup>
+        <sub>{{ tab }} / {{ key }}</sub>
     </div>
-    <form class="mb-2" method="POST" action="/cmt/{{ tab }}/{{ key }}/{{ cid }}/del">
-        <div class="card-footer action-buttons">
+    <div class="card-body">
+        <p class="card-body m-0">{{ i.msg }}</p>
+    </div>
+    <form class="card-footer mb-2" method="POST" action="/cmt/{{ tab }}/{{ key }}/{{ cid }}/del">
+        <div class="action-buttons">
             <input type="submit" value="delete" class="btn btn-sm btn-outline-danger mt-2">
         </div>
     </form>
