@@ -21,10 +21,10 @@ pub struct Schedule {
     pub places: Option<Vec<i32>>,
     pub non_places: Option<Vec<i32>>,
     pub completed: bool,
-	#[serde(with = "dt")]
-	pub created_at: DateTime<Utc>,
-	#[serde(with = "dt::option", default)]
-	pub updated_at: Option<DateTime<Utc>>,
+    #[serde(with = "dt")]
+    pub created_at: DateTime<Utc>,
+    #[serde(with = "dt::option", default)]
+    pub updated_at: Option<DateTime<Utc>>,
 }
 
 #[derive(Serialize)]
@@ -37,10 +37,10 @@ pub struct Places {
     pub places: Option<Vec<i32>>,
     pub non_places: Option<Vec<i32>>,
     pub completed: bool,
-	#[serde(with = "dt")]
-	pub created_at: DateTime<Utc>,
-	#[serde(with = "dt::option", default)]
-	pub updated_at: Option<DateTime<Utc>>,
+    #[serde(with = "dt")]
+    pub created_at: DateTime<Utc>,
+    #[serde(with = "dt::option", default)]
+    pub updated_at: Option<DateTime<Utc>>,
 }
 
 #[derive(Serialize, Default)]
@@ -61,10 +61,10 @@ pub struct Recording {
     pub places: Option<Vec<i32>>,
     pub tickets: Option<Value>,
     pub completed: bool,
-	#[serde(with = "dt")]
-	pub created_at: DateTime<Utc>,
-	#[serde(with = "dt::option", default)]
-	pub updated_at: Option<DateTime<Utc>>,
+    #[serde(with = "dt")]
+    pub created_at: DateTime<Utc>,
+    #[serde(with = "dt::option", default)]
+    pub updated_at: Option<DateTime<Utc>>,
 }
 
 // FIX (A6): axum_extra::Form (serde_html_form) сам собирает повторяющиеся ключи

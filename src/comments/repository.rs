@@ -25,7 +25,10 @@ async fn mutate(
     let tx = pg.transaction().await.map_err(|e| Some(e.to_string()))?;
     let row = tx
         .query_opt(
-            &format!("SELECT id, comments FROM {tab} WHERE {} FOR UPDATE", key.clause(1)),
+            &format!(
+                "SELECT id, comments FROM {tab} WHERE {} FOR UPDATE",
+                key.clause(1)
+            ),
             &[key.param()],
         )
         .await

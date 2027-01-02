@@ -44,8 +44,6 @@ fn parse_d(s: &str) -> Option<NaiveDate> {
     NaiveDate::parse_from_str(s.trim(), "%Y-%m-%d").ok()
 }
 
-// FIX (A2): axum_extra::extract::Form (serde_html_form): пустое поле -> None,
-// время парсится строкой (datetime-local шлёт без секунд).
 pub async fn post_matching_days(
     Extension(templates): Extension<Templates>,
     axum_extra::extract::Form(f): axum_extra::extract::Form<FormSearchPrd>,

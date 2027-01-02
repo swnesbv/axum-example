@@ -46,8 +46,7 @@ pub async fn get_search_days(
         Ok(None) | Err(None) => return Redirect::to("/booking/matching-days").into_response(),
         Err(Some(err)) => return err_page(&templates, "search_days", &err),
     };
-    // FIX (A4): позиции важны! Cookie "period=start,end"; при пустом start
-    // (",end") прежний filter(!is_empty) сдвигал end в start.
+
     let mut parts = token.splitn(2, ',');
     let a = parts
         .next()

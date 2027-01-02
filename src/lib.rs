@@ -1,5 +1,5 @@
-pub mod ctx;
 pub mod common;
+pub mod ctx;
 pub mod pgnation;
 
 pub mod distribution {
@@ -13,15 +13,15 @@ pub mod distribution {
     pub mod routes_products;
     pub mod routes_provision;
     pub mod routes_purchases;
+    pub mod routes_rating;
     pub mod routes_room_chats;
     pub mod routes_schedule;
     pub mod routes_subscriptions;
     pub mod routes_user_chats;
-    pub mod routes_rating;
 }
 pub mod util {
-    pub mod r_body;
     pub mod dt;
+    pub mod r_body;
 }
 pub mod auth {
     pub mod check;

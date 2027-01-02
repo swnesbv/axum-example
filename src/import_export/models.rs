@@ -28,10 +28,10 @@ pub struct CsvUser {
     pub password: String,
     pub img: Option<String>,
     pub status: Vec<String>,
-	#[serde(with = "dt")]
-	pub created_at: DateTime<Utc>,
-	#[serde(with = "dt::option", default)]
-	pub updated_at: Option<DateTime<Utc>>,
+    #[serde(with = "dt")]
+    pub created_at: DateTime<Utc>,
+    #[serde(with = "dt::option", default)]
+    pub updated_at: Option<DateTime<Utc>>,
 }
 
 #[derive(Debug, Deserialize)]

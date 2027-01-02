@@ -1,9 +1,7 @@
 use axum::{Router, routing::get};
 use std::sync::Arc;
 
-use crate::{
-    auth::handlers, auth::models::AuthRedis, import_export, profile, subscriptions,
-};
+use crate::{auth::handlers, auth::models::AuthRedis, import_export, profile, subscriptions};
 
 pub fn templates() -> Vec<(&'static str, &'static str)> {
     vec![

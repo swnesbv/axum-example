@@ -26,7 +26,11 @@ fn srv(e: String) -> Response {
     (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({ "err": e }))).into_response()
 }
 fn unauth() -> Response {
-    (StatusCode::UNAUTHORIZED, Json(json!({ "err": "login required" }))).into_response()
+    (
+        StatusCode::UNAUTHORIZED,
+        Json(json!({ "err": "login required" })),
+    )
+        .into_response()
 }
 
 /// GET /rating/{tab}/{key}

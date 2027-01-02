@@ -3,10 +3,7 @@ use crate::{
     subscriptions::models::{CheckSsc, Group, Subscription},
 };
 
-pub async fn check_ssc(
-    pool: PgPool
-) -> Result<Vec<CheckSsc>, Option<String>> {
-
+pub async fn check_ssc(pool: PgPool) -> Result<Vec<CheckSsc>, Option<String>> {
     let pg = match pool.get().await {
         Ok(expr) => expr,
         Err(err) => return Err(Some(err.to_string())),

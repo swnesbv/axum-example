@@ -82,7 +82,6 @@ pub async fn read_msg(headers: HeaderMap) -> Result<Option<Vec<String>>, Option<
     Ok(Some(vec![text, level]))
 }
 
-
 pub async fn parse_cookie(
     name: String,
     headers: HeaderMap,

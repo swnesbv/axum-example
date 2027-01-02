@@ -4,7 +4,14 @@
 use serde::{Deserialize, Serialize};
 
 pub const TABS: &[&str] = &[
-    "products", "article", "schedule", "provision_d", "provision_h", "booking", "groups", "users",
+    "products",
+    "article",
+    "schedule",
+    "provision_d",
+    "provision_h",
+    "booking",
+    "groups",
+    "users",
 ];
 
 pub fn valid_tab(tab: &str) -> bool {
@@ -15,7 +22,9 @@ pub fn valid_tab(tab: &str) -> bool {
 pub fn valid_key(key: &str) -> bool {
     !key.is_empty()
         && key.len() <= 64
-        && key.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
+        && key
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
 }
 
 /// Агрегат, который уходит в JSON и в JS-виджет.

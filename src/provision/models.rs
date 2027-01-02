@@ -44,10 +44,10 @@ pub struct AllPrD {
     pub e_dates: Option<Vec<NaiveDate>>,
     pub dates: Option<Vec<NaiveDate>>,
     pub completed: bool,
-	#[serde(with = "dt")]
-	pub created_at: DateTime<Utc>,
-	#[serde(with = "dt::option", default)]
-	pub updated_at: Option<DateTime<Utc>>,
+    #[serde(with = "dt")]
+    pub created_at: DateTime<Utc>,
+    #[serde(with = "dt::option", default)]
+    pub updated_at: Option<DateTime<Utc>>,
 }
 #[derive(Deserialize, Serialize)]
 pub struct AllPrH {
@@ -61,10 +61,10 @@ pub struct AllPrH {
     pub e_hours: Option<Vec<NaiveDateTime>>,
     pub hours: Option<Vec<NaiveDateTime>>,
     pub completed: bool,
-	#[serde(with = "dt")]
-	pub created_at: DateTime<Utc>,
-	#[serde(with = "dt::option", default)]
-	pub updated_at: Option<DateTime<Utc>>,
+    #[serde(with = "dt")]
+    pub created_at: DateTime<Utc>,
+    #[serde(with = "dt::option", default)]
+    pub updated_at: Option<DateTime<Utc>>,
 }
 
 #[derive(Deserialize, Serialize)]

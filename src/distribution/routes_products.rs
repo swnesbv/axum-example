@@ -10,7 +10,10 @@ pub fn templates() -> Vec<(&'static str, &'static str)> {
             include_str!("../../tps/element/slider_products.html"),
         ),
         ("all_products", include_str!("../../tps/products/all.html")),
-        ("user_products", include_str!("../../tps/products/user_products.html")),
+        (
+            "user_products",
+            include_str!("../../tps/products/user_products.html"),
+        ),
         (
             "creat_products",
             include_str!("../../tps/products/creat.html"),

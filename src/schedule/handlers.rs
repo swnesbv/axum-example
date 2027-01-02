@@ -115,8 +115,12 @@ pub async fn post_select(
         return err_page(&templates, "select_schedule", "hour is not in schedule").into_response();
     }
     if occ.unwrap_or_default().contains(&f.record_h) {
-        return err_page(&templates, "select_schedule", "this hour is already occupied")
-            .into_response();
+        return err_page(
+            &templates,
+            "select_schedule",
+            "this hour is already occupied",
+        )
+        .into_response();
     }
     let record_d = f.record_h.date();
     if let Err(e) = tx.execute(
@@ -216,9 +220,11 @@ pub async fn post_places(
     let title = match details(i.pool.clone(), f.to_schedule).await {
         Ok(v) => v,
         Err(er) => {
-            return err_page(&templates, "places_schedule", &er.unwrap_or_default()).into_response();
+            return err_page(&templates, "places_schedule", &er.unwrap_or_default())
+                .into_response();
         }
     };
+
     let tickets = serde_json::to_value(Tickets {
         to_schedule: f.to_schedule,
         title,
@@ -237,7 +243,7 @@ pub async fn post_places(
     };
     let row = match tx
         .query_opt(
-            "SELECT non_places FROM schedule WHERE id=$1 FOR UPDATE",
+            "SELECT non_places, hours, places FROM schedule WHERE id=$1 FOR UPDATE",
             &[&f.to_schedule],
         )
         .await
@@ -245,24 +251,37 @@ pub async fn post_places(
         Ok(r) => r,
         Err(er) => return err_page(&templates, "places_schedule", &er.to_string()).into_response(),
     };
-    let busy: Option<Vec<i32>> = row.and_then(|r| r.get(0));
+
+    let Some(row) = row else {
+        return err_page(&templates, "places_schedule", "schedule not found").into_response();
+    };
+    let busy: Option<Vec<i32>> = row.get(0);
     let busy = busy.unwrap_or_default();
+    let hours: Option<Vec<chrono::NaiveDateTime>> = row.get(1);
+    let places: Option<Vec<i32>> = row.get(2);
+    let places = places.unwrap_or_default();
+    if !hours.unwrap_or_default().contains(&f.record_h) {
+        return err_page(&templates, "places_schedule", "hour is not in schedule").into_response();
+    }
+    if e.is_empty() || e.iter().any(|p| !places.contains(p)) {
+        return err_page(&templates, "places_schedule", "choose available places").into_response();
+    }
     if e.iter().any(|p| busy.contains(p)) {
-        return err_page(&templates, "places_schedule", "some places are already occupied")
-            .into_response();
+        return err_page(
+            &templates,
+            "places_schedule",
+            "some places are already occupied",
+        )
+        .into_response();
     }
-    if let Err(er) = tx.execute(
-        "INSERT INTO recording (user_id, to_schedule, record_h, places, tickets, created_at) VALUES ($1,$2,$3,$4,$5,now())",
-        &[&t.id, &f.to_schedule, &f.record_h, &e, &tickets],
-    ).await {
-        return err_page(&templates, "places_schedule", &er.to_string()).into_response();
-    }
-    if let Err(er) = tx.execute(
-        "UPDATE schedule SET non_places=ARRAY_CAT(COALESCE(non_places,'{}'::int[]),$2), completed=$3, updated_at=now() WHERE id=$1",
-        &[&f.to_schedule, &e, &false],
-    ).await {
-        return err_page(&templates, "places_schedule", &er.to_string()).into_response();
-    }
+    if let Err(er) = tx.execute("INSERT INTO recording (user_id, to_schedule, record_h, places, tickets, created_at) VALUES ($1,$2,$3,$4,$5,now())", &[&t.id, &f.to_schedule, &f.record_h, &e, &tickets]).await {
+            return err_page(&templates, "places_schedule", &er.to_string()).into_response();
+        }
+
+    if let Err(er) = tx.execute("UPDATE schedule SET non_places=ARRAY_CAT(COALESCE(non_places,'{}'::int[]),$2), completed=$3, updated_at=now() WHERE id=$1", &[&f.to_schedule, &e, &false]).await {
+            return err_page(&templates, "places_schedule", &er.to_string()).into_response();
+        }
+
     if let Err(er) = tx.commit().await {
         return err_page(&templates, "places_schedule", &er.to_string()).into_response();
     }

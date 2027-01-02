@@ -50,21 +50,23 @@ pub async fn check_prd_list(
     ).await.map_err(|e| Some(e.to_string()))?;
     Ok(Some(rows.iter().map(map).collect()))
 }
+
 pub async fn check_prd_start(
     pool: PgPool,
     start: Option<NaiveDate>,
 ) -> Result<Option<Vec<CheckListPrD>>, Option<String>> {
     let pg = pool.get().await.map_err(|e| Some(e.to_string()))?;
-    let rows = pg.query(&format!("SELECT {COLS} FROM provision_d WHERE completed=true AND (st_date <= $1 OR dates IS NULL) ORDER BY id"), &[&start])
+    let rows = pg.query(&format!("SELECT {COLS} FROM provision_d WHERE completed=true AND st_date <= $1 AND en_date >= $1 AND NOT EXISTS (SELECT 1 FROM unnest(COALESCE(s_dates,'{{}}'::date[]), COALESCE(e_dates,'{{}}'::date[])) AS t(s,e) WHERE $1 BETWEEN t.s AND t.e) ORDER BY id"), &[&start])
         .await.map_err(|e| Some(e.to_string()))?;
     Ok(Some(rows.iter().map(map).collect()))
 }
+
 pub async fn check_prd_end(
     pool: PgPool,
     end: Option<NaiveDate>,
 ) -> Result<Option<Vec<CheckListPrD>>, Option<String>> {
     let pg = pool.get().await.map_err(|e| Some(e.to_string()))?;
-    let rows = pg.query(&format!("SELECT {COLS} FROM provision_d WHERE completed=true AND (en_date >= $1 OR dates IS NULL) ORDER BY id"), &[&end])
+    let rows = pg.query(&format!("SELECT {COLS} FROM provision_d WHERE completed=true AND st_date <= $1 AND en_date >= $1 AND NOT EXISTS (SELECT 1 FROM unnest(COALESCE(s_dates,'{{}}'::date[]), COALESCE(e_dates,'{{}}'::date[])) AS t(s,e) WHERE $1 BETWEEN t.s AND t.e) ORDER BY id"), &[&end])
         .await.map_err(|e| Some(e.to_string()))?;
     Ok(Some(rows.iter().map(map).collect()))
 }

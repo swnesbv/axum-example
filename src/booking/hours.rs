@@ -2,7 +2,7 @@ use crate::{booking::models::CheckListPrH, common::PgPool};
 use chrono::NaiveDateTime;
 
 const COLS: &str = "id, user_id, title, description, st_hour, en_hour, s_hours, e_hours, hours, completed, created_at, updated_at";
-const FREE: &str = "NOT EXISTS (SELECT 1 FROM unnest(COALESCE(s_hours,'{}'::timestamp[]), COALESCE(e_hours,'{}'::timestamp[])) AS t(s,e) WHERE tsrange(t.s,t.e,'[]') && tsrange($1,$2,'[]'))";
+const FREE: &str = "NOT EXISTS (SELECT 1 FROM unnest(COALESCE(s_hours,'{}'::timestamp[]), COALESCE(e_hours,'{}'::timestamp[])) AS t(s,e) WHERE tsrange(t.s,t.e,'[)') && tsrange($1,$2,'[)'))";
 
 fn map(i: &tokio_postgres::Row) -> CheckListPrH {
     CheckListPrH {
@@ -51,7 +51,7 @@ pub async fn check_prh_start(
     start: Option<NaiveDateTime>,
 ) -> Result<Option<Vec<CheckListPrH>>, Option<String>> {
     let pg = pool.get().await.map_err(|e| Some(e.to_string()))?;
-    let rows = pg.query(&format!("SELECT {COLS} FROM provision_h WHERE completed=true AND (st_hour <= $1 OR hours IS NULL) ORDER BY id"), &[&start])
+    let rows = pg.query(&format!("SELECT {COLS} FROM provision_h WHERE completed=true AND st_hour <= $1 AND en_hour >= $1 AND NOT EXISTS (SELECT 1 FROM unnest(COALESCE(s_hours,'{{}}'::timestamp[]), COALESCE(e_hours,'{{}}'::timestamp[])) AS t(s,e) WHERE $1 >= t.s AND $1 < t.e) ORDER BY id"), &[&start])
         .await.map_err(|e| Some(e.to_string()))?;
     Ok(Some(rows.iter().map(map).collect()))
 }
@@ -60,7 +60,7 @@ pub async fn check_prh_end(
     end: Option<NaiveDateTime>,
 ) -> Result<Option<Vec<CheckListPrH>>, Option<String>> {
     let pg = pool.get().await.map_err(|e| Some(e.to_string()))?;
-    let rows = pg.query(&format!("SELECT {COLS} FROM provision_h WHERE completed=true AND (en_hour >= $1 OR hours IS NULL) ORDER BY id"), &[&end])
+    let rows = pg.query(&format!("SELECT {COLS} FROM provision_h WHERE completed=true AND st_hour <= $1 AND en_hour >= $1 AND NOT EXISTS (SELECT 1 FROM unnest(COALESCE(s_hours,'{{}}'::timestamp[]), COALESCE(e_hours,'{{}}'::timestamp[])) AS t(s,e) WHERE $1 >= t.s AND $1 < t.e) ORDER BY id"), &[&end])
         .await.map_err(|e| Some(e.to_string()))?;
     Ok(Some(rows.iter().map(map).collect()))
 }

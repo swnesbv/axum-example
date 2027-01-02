@@ -12,10 +12,10 @@ pub struct Purchases {
     pub amount: Option<serde_json::Value>,
     pub price: Option<serde_json::Value>,
     pub completed: bool,
-	#[serde(with = "dt")]
-	pub created_at: DateTime<Utc>,
-	#[serde(with = "dt::option", default)]
-	pub updated_at: Option<DateTime<Utc>>,
+    #[serde(with = "dt")]
+    pub created_at: DateTime<Utc>,
+    #[serde(with = "dt::option", default)]
+    pub updated_at: Option<DateTime<Utc>>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]

@@ -86,10 +86,7 @@ pub async fn sl_photo(pool: PgPool, id: i32) -> Result<Option<Vec<String>>, Opti
     Ok(Some(to_vec(v.unwrap_or(Value::Null))))
 }
 
-pub fn del_msg(
-    err: String, alert: String, url: String
-) -> Response<Body> {
-
+pub fn del_msg(err: String, alert: String, url: String) -> Response<Body> {
     // FIX: кириллица в заголовке -> http::Error(InvalidHeaderValue) -> паника unwrap.
     // Кодируем текст и уровень ПО ОТДЕЛЬНОСТИ: разделитель ',' остаётся живым
     // для rsplit_once(',') в read_msg.

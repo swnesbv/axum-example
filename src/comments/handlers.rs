@@ -179,7 +179,12 @@ pub async fn post_cmt(
     };
     let back = detail_url(tab, &key);
     if let Err(e) = repository::insert_cmt(i.pool.clone(), tab, k, t.id, t.email, f).await {
-        return add_msg(e.unwrap_or_else(|| "db error".into()), "danger".into(), back).await;
+        return add_msg(
+            e.unwrap_or_else(|| "db error".into()),
+            "danger".into(),
+            back,
+        )
+        .await;
     }
     Redirect::to(&back).into_response()
 }
@@ -232,7 +237,12 @@ pub async fn post_update_cmt(
         return add_msg(e, "danger".into(), back).await;
     }
     if let Err(e) = repository::update_cmt(i.pool.clone(), tab, k, &cid, f).await {
-        return add_msg(e.unwrap_or_else(|| "db error".into()), "danger".into(), back).await;
+        return add_msg(
+            e.unwrap_or_else(|| "db error".into()),
+            "danger".into(),
+            back,
+        )
+        .await;
     }
     Redirect::to(&back).into_response()
 }
@@ -284,7 +294,12 @@ pub async fn post_del_cmt(
         return add_msg(e, "danger".into(), back).await;
     }
     if let Err(e) = repository::del_cmt(i.pool.clone(), tab, k, &cid).await {
-        return add_msg(e.unwrap_or_else(|| "db error".into()), "danger".into(), back).await;
+        return add_msg(
+            e.unwrap_or_else(|| "db error".into()),
+            "danger".into(),
+            back,
+        )
+        .await;
     }
     Redirect::to(&back).into_response()
 }

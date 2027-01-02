@@ -27,10 +27,10 @@ pub struct ListBkg {
     pub st_hour: Option<NaiveDateTime>,
     pub en_hour: Option<NaiveDateTime>,
     pub completed: bool,
-	#[serde(with = "dt")]
-	pub created_at: DateTime<Utc>,
-	#[serde(with = "dt::option", default)]
-	pub updated_at: Option<DateTime<Utc>>,
+    #[serde(with = "dt")]
+    pub created_at: DateTime<Utc>,
+    #[serde(with = "dt::option", default)]
+    pub updated_at: Option<DateTime<Utc>>,
 }
 
 #[derive(Serialize)]
@@ -45,10 +45,10 @@ pub struct AllPrD {
     pub e_dates: Option<Vec<NaiveDate>>,
     pub dates: Option<Vec<NaiveDate>>,
     pub completed: bool,
-	#[serde(with = "dt")]
-	pub created_at: DateTime<Utc>,
-	#[serde(with = "dt::option", default)]
-	pub updated_at: Option<DateTime<Utc>>,
+    #[serde(with = "dt")]
+    pub created_at: DateTime<Utc>,
+    #[serde(with = "dt::option", default)]
+    pub updated_at: Option<DateTime<Utc>>,
 }
 
 #[derive(Clone, Default, Serialize)]
@@ -68,10 +68,10 @@ pub struct CheckListPrD {
     pub e_dates: Option<Vec<NaiveDate>>,
     pub dates: Option<Vec<NaiveDate>>,
     pub completed: bool,
-	#[serde(with = "dt")]
-	pub created_at: DateTime<Utc>,
-	#[serde(with = "dt::option", default)]
-	pub updated_at: Option<DateTime<Utc>>,
+    #[serde(with = "dt")]
+    pub created_at: DateTime<Utc>,
+    #[serde(with = "dt::option", default)]
+    pub updated_at: Option<DateTime<Utc>>,
 }
 #[derive(Clone, Default, Serialize)]
 pub struct CheckListPrH {
@@ -85,8 +85,8 @@ pub struct CheckListPrH {
     pub e_hours: Option<Vec<NaiveDateTime>>,
     pub hours: Option<Vec<NaiveDateTime>>,
     pub completed: bool,
-	#[serde(with = "dt")]
-	pub created_at: DateTime<Utc>,
-	#[serde(with = "dt::option", default)]
-	pub updated_at: Option<DateTime<Utc>>,
+    #[serde(with = "dt")]
+    pub created_at: DateTime<Utc>,
+    #[serde(with = "dt::option", default)]
+    pub updated_at: Option<DateTime<Utc>>,
 }

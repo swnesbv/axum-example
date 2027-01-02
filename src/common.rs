@@ -118,7 +118,6 @@ pub fn to_vec_bool(v: Vec<&str>) -> Option<Vec<bool>> {
     v.iter().map(|i| to_bool(i)).collect()
 }
 
-
 /// Percent-encoding (RFC 3986): всё, кроме unreserved [A-Za-z0-9-_.~],
 /// превращается в %XX. Результат — чистый ASCII, годный для Set-Cookie
 /// с любым UTF-8 текстом (кириллица, пробелы, ';', ',', '=').
@@ -155,17 +154,17 @@ pub fn pct_decode(s: &str) -> String {
     let mut out: Vec<u8> = Vec::with_capacity(b.len());
     let mut i = 0;
     while i < b.len() {
-
-        if b[i] == b'%' && i + 2 < b.len()
-            && let (Some(h), Some(l)) = (hex(b[i + 1]), hex(b[i + 2])) {
-                out.push((h << 4) | l);
-                i += 3;
-                continue;
-            }
+        if b[i] == b'%'
+            && i + 2 < b.len()
+            && let (Some(h), Some(l)) = (hex(b[i + 1]), hex(b[i + 2]))
+        {
+            out.push((h << 4) | l);
+            i += 3;
+            continue;
+        }
 
         out.push(b[i]);
         i += 1;
-
     }
     String::from_utf8_lossy(&out).into_owned()
 }

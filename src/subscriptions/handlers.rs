@@ -31,7 +31,8 @@ pub async fn get_owner_ssc(
     let all = match ssc_owner(i.pool.clone(), t.id).await {
         Ok(v) => v,
         Err(e) => {
-            return err_page(&templates, "ssc_owner", &page, &e.unwrap_or_default()).into_response();
+            return err_page(&templates, "ssc_owner", &page, &e.unwrap_or_default())
+                .into_response();
         }
     };
     page.set("all", &all);
@@ -68,8 +69,13 @@ pub async fn get_groups(
     let all = match all_groups(i.pool.clone()).await {
         Ok(v) => v,
         Err(e) => {
-            return err_page(&templates, "groups_subscriptions", &page, &e.unwrap_or_default())
-                .into_response();
+            return err_page(
+                &templates,
+                "groups_subscriptions",
+                &page,
+                &e.unwrap_or_default(),
+            )
+            .into_response();
         }
     };
     page.set("all", &all); // "cls" в groups.html нигде не используется — убран
