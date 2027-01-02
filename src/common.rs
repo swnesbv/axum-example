@@ -82,14 +82,16 @@ impl IntoKvIter for Value {
 }
 
 pub fn to_token(headers: HeaderMap, name: String) -> Result<Option<String>, Option<String>> {
-    let Some(h) = headers.get("Cookie") else {
-        return Err(None);
-    };
-    let s = h.to_str().map_err(|e| Some(e.to_string()))?;
-    Ok(s.split(';')
-        .filter_map(|p| p.trim().split_once('='))
-        .find(|(k, _)| *k == name)
-        .map(|(_, v)| v.to_string()))
+    for h in headers.get_all(axum::http::header::COOKIE) {
+        let s = h.to_str().map_err(|e| Some(e.to_string()))?;
+        if let Some((_, v)) = s.split(';')
+            .filter_map(|p| p.trim().split_once('='))
+            .find(|(k, _)| *k == name)
+        {
+            return Ok(Some(v.to_string()));
+        }
+    }
+    Ok(None) // нет cookie — хендлер сам редиректнет на форму
 }
 
 pub fn parse_dt(s: &str) -> Option<chrono::NaiveDateTime> {
